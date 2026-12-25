@@ -35,23 +35,19 @@ impl Entry {
 /// # Errors
 ///
 /// Returns the line to log when it should not.
-pub fn start(scheduled_ms: i64) -> Result<Timestamp, Entry> {
+pub fn start(scheduled_ms: i64) -> Result<(), Entry> {
     match Timestamp::from_millisecond(scheduled_ms) {
         Err(_) => Err(Entry::error(json!({"event": "invalid_scheduled_time"}))),
         Ok(now) if !is_check_time(now) => Err(Entry::info(json!({"event": "outside_window"}))),
-        Ok(now) => Ok(now),
+        Ok(_) => Ok(()),
     }
 }
 
 /// Describes the result of fetching `resort`'s report: its text, or why the fetch failed.
 ///
-/// Also returns the new snow, if the report is current.
+/// Also returns the new snow, if we could read it.
 #[must_use]
-pub fn describe(
-    resort: &Resort,
-    page: Result<&str, &str>,
-    now: Timestamp,
-) -> (Entry, Option<Inches>) {
+pub fn describe(resort: &Resort, page: Result<&str, &str>) -> (Entry, Option<Inches>) {
     let unusable = |entry| (entry, None);
     let page = match page {
         Ok(page) => page,
@@ -68,11 +64,6 @@ pub fn describe(
             "event": "snow_report_unreadable",
             "resort": resort.id,
             "error": error.to_string(),
-        }))),
-        Ok(reading) if !reading.is_current(now, resort.resets_at) => unusable(Entry::info(json!({
-            "event": "snow_report_not_updated_yet",
-            "resort": resort.id,
-            "reported_at": reading.reported_at.to_string(),
         }))),
         Ok(reading) => (
             Entry::info(json!({

@@ -20,13 +20,13 @@ is unofficial: TP-Link doesn't document it, its error codes or how long a token 
   message that mentions the token. Other codes are logged as `tplink_rejected`.
 - We log TP-Link's error codes but not its messages, which could repeat something private.
 - A command is sent only when the light is wrong, so nobody's manual change is repeated needlessly.
-- The 5:00 PM check always turns the light off.
 
 ## Consequences
 
 - Someone must replace the token when it expires. `docs/setup.md` explains how.
-- During the day, the program undoes manual changes to the light at the next check with a current reading.
-- If TP-Link is unavailable at 5:00 PM, the light stays on until a check the next day turns it off.
+- During the day, the program undoes manual changes to the light at the next check that can read the report.
+- If TP-Link is unavailable, the light stays as it is until a later check succeeds. After the 5:00 PM check,
+  that is 4:00 AM.
 - If tokens expire often, revisit storing the login and renewing the token automatically.
 - TP-Link could change or block this API without notice. Its official program for Tapo plugs is the
   fallback.

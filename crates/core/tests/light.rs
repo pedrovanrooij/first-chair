@@ -4,6 +4,7 @@ use first_chair_core::{
     light::{Light, change, wanted},
     reading::Inches,
 };
+
 const THRESHOLD: f64 = 3.0;
 
 #[test]

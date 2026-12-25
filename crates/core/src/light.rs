@@ -1,7 +1,6 @@
 //! Whether the light should be on.
 
-use crate::{reading::Inches, schedule::is_last_check};
-use jiff::Timestamp;
+use crate::reading::Inches;
 
 /// The state of a light.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -12,16 +11,11 @@ pub enum Light {
     Off,
 }
 
-/// Decides what the light should be at the check scheduled for `now`.
+/// Decides what the light should be: on from `threshold` inches of new snow up.
 ///
-/// `new_snow` is the current reading, if there is one. The light is on from `threshold` inches up.
-/// The last check of the day always turns it off. Without a reading, returns `None`: leave the
-/// light as it is.
+/// Without a reading, returns `None`: leave the light as it is.
 #[must_use]
-pub fn wanted(now: Timestamp, new_snow: Option<Inches>, threshold: f64) -> Option<Light> {
-    if is_last_check(now) {
-        return Some(Light::Off);
-    }
+pub fn wanted(new_snow: Option<Inches>, threshold: f64) -> Option<Light> {
     new_snow.map(|snow| {
         if snow.get() >= threshold {
             Light::On

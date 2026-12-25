@@ -15,8 +15,8 @@ Use `crates/resorts/src/brundage.rs` and its tests as the example. ADR 0005 expl
    access, or the site blocks it, stop and tell the person. Do not work around a block.
 2. **Find the best source.** Prefer a JSON feed that the page itself loads over the page's HTML. It
    changes less and is faster to read. The Worker cannot run the page's JavaScript.
-3. **Identify the reading.** Find new snow, its unit, the time its count starts each day, and when the
-   report was last updated. If the page has several locations or periods, ask which one to use. Do not
+3. **Identify the reading.** Find new snow, its unit, the period it covers, and when the report was last
+   updated. If the page has several locations or periods, ask which one to use. Do not
    guess.
 4. **Save a sample.** Store the response, trimmed to the parts you read plus anything easily confused
    with them, in `crates/resorts/tests/samples/<id>-<date>.html`. Remove cookies, keys and personal data.

@@ -33,7 +33,7 @@ CI do, so never skip them with `--no-verify`.
 - Decisions belong in `crates/core`, which has no network, clock or Cloudflare access.
 - Return errors instead of panicking. The linter rejects `unwrap`, `expect` and `panic!` outside tests.
 - Do not weaken, skip or delete a test or lint to make a check pass.
-- If a reading is missing, unreadable or stale, leave the light as it is.
+- If a reading is missing or unreadable, leave the light as it is.
 
 ## Where to look
 

@@ -26,15 +26,14 @@ async fn scheduled(event: ScheduledEvent, env: Env, _ctx: ScheduleContext) {
     // Cloudflare sends whole milliseconds as a float; the cast saturates instead of wrapping.
     #[allow(clippy::cast_possible_truncation)]
     let scheduled_ms = event.schedule() as i64;
-    let now = match start(scheduled_ms) {
-        Ok(now) => now,
-        Err(entry) => return log(&entry),
-    };
+    if let Err(entry) = start(scheduled_ms) {
+        return log(&entry);
+    }
     for resort in RESORTS {
         let page = fetch(resort.report_url, RequestInit::new(), &env).await;
-        let (entry, new_snow) = describe(resort, page.as_deref().map_err(String::as_str), now);
+        let (entry, new_snow) = describe(resort, page.as_deref().map_err(String::as_str));
         log(&entry);
-        let wanted = wanted(now, new_snow, resort.light_on_from);
+        let wanted = wanted(new_snow, resort.light_on_from);
         log(&update_light(resort, wanted, &env)
             .await
             .unwrap_or_else(|failure| failed(resort.id, &failure)));

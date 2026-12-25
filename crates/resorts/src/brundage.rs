@@ -5,16 +5,11 @@
 
 use crate::{ReadError, Resort, text};
 use first_chair_core::reading::{Inches, Reading};
-use jiff::{
-    Timestamp,
-    civil::{DateTime, time},
-    tz,
-};
+use jiff::{Timestamp, civil::DateTime, tz};
 
 pub(crate) const RESORT: Resort = Resort {
     id: "brundage",
     report_url: "https://brundage.com/on-the-mountain/snow-report/",
-    resets_at: time(16, 30, 0, 0),
     light_on_from: 3.0,
     read,
 };
