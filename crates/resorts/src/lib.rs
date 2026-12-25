@@ -3,6 +3,7 @@
 //! Readers turn the text of a report into a [`Reading`]. They never send requests.
 
 mod brundage;
+mod text;
 
 use first_chair_core::reading::Reading;
 use jiff::civil::Time;

@@ -1,5 +1,6 @@
 //! What a snow report says, in the form every resort shares.
 
+use crate::schedule::MOUNTAIN;
 use jiff::{SignedDuration, Timestamp, civil::Time};
 
 /// More new snow than this means we misread the page.
@@ -43,8 +44,23 @@ impl Reading {
     /// Resorts count new snow from a fixed time each day. A report from before the latest
     /// `resets_at` (Mountain Time) is about an earlier period, so its number no longer applies.
     #[must_use]
-    pub fn is_current(&self, _now: Timestamp, _resets_at: Time) -> bool {
-        let _ = CLOCK_DRIFT;
-        false
+    pub fn is_current(&self, now: Timestamp, resets_at: Time) -> bool {
+        self.reported_at.duration_since(now) <= CLOCK_DRIFT
+            && last_occurrence(resets_at, now).is_some_and(|start| self.reported_at >= start)
     }
+}
+
+/// The latest moment at or before `now` when Mountain Time clocks showed `time`.
+fn last_occurrence(time: Time, now: Timestamp) -> Option<Timestamp> {
+    let today = now.to_zoned_datetime(MOUNTAIN.clone()).date();
+    [Some(today), today.yesterday().ok()]
+        .into_iter()
+        .flatten()
+        .filter_map(|date| {
+            date.to_datetime(time)
+                .to_zoned_datetime(MOUNTAIN.clone())
+                .ok()
+        })
+        .map(|start| start.timestamp())
+        .find(|start| *start <= now)
 }
