@@ -1,6 +1,7 @@
 # First Chair
 
-Turns a TP-Link light on when a ski resort reports enough new snow. Rust on Cloudflare Workers.
+Tracks ski resort conditions, and turns a TP-Link light on when there is enough new snow. Rust on
+Cloudflare Workers.
 
 ## Every change
 
@@ -37,13 +38,16 @@ CI do, so never skip them with `--no-verify`.
   live in Cloudflare secrets, or in `.dev.vars` on your machine. Never print them in logs or tests.
 - Decisions belong in `crates/core`, which has no network, clock or Cloudflare access.
 - Return errors instead of panicking. The linter rejects `unwrap`, `expect` and `panic!` outside tests.
+- **Describe only what exists now.** Leave plans, ideas and possible features out of the code, docs, ADRs
+  and pull requests. `scripts/check.sh` catches the common phrases, not all of them.
 - Do not weaken, skip or delete a test or lint to make a check pass.
 - If a reading is missing or unreadable, leave the light as it is.
 
 ## Where to look
 
 - `docs/architecture.md`: the parts and what may depend on what. Tests enforce it.
-- `docs/setup.md`: deployment, secrets and thresholds, and what to do when the TP-Link token stops working.
+- `docs/setup.md`: TP-Link, Cloudflare and GitHub, and what to do when the TP-Link token stops working.
+- `docs/claude-setup.md`: the Claude project and cloud environment, including access to the logs.
 - `docs/adr/`: why things are the way they are. Add an ADR for each major decision.
 - `.claude/skills/onboard-resort/`: how to add a ski resort.
 - `.claude/skills/check-logs/`: how to investigate problems in production.

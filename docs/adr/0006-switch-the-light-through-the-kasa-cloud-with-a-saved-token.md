@@ -29,6 +29,4 @@ is unofficial: TP-Link doesn't document it, its error codes or how long a token 
 - During the day, the program undoes manual changes to the light at the next check that can read the report.
 - If TP-Link is unavailable, the light stays as it is until a later check succeeds. After the 5:00 PM check,
   that is 4:00 AM.
-- If tokens expire often, revisit storing the login and renewing the token automatically.
-- TP-Link could change or block this API without notice. Its official program for Tapo plugs is the
-  fallback.
+- TP-Link could change or block this API without notice.

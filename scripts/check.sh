@@ -41,6 +41,11 @@ secrets() { files ':!:*.lock' ':!:package-lock.json' |
 # detect-secrets ignores values named "id". TP-Link device IDs are 40 uppercase hex digits.
 device_ids() { ! files | xargs -0 grep -nIE '\b[0-9A-F]{40}\b'; }
 
+# The repository describes what exists. The copied Cloudflare skills are not ours to edit.
+plans() { ! files ':!:scripts/check.sh' ':!:*.lock' ':!:package-lock.json' \
+  ':!:.claude/skills/w*' ':!:crates/*/tests/samples/*' |
+  xargs -0 grep -nIiwE 'roadmap|coming soon|in the future|future (feature|version|work)s?|planned|will (add|support)|revisit|reconsider|is the fallback|step [0-9]+ must'; }
+
 shell_scripts() { files 'scripts/*' '.githooks/*' '.claude/hooks/*' |
   xargs -0 .venv/bin/shellcheck; }
 
@@ -49,6 +54,7 @@ step "secrets" secrets
 step "TP-Link device IDs" device_ids
 if [ "$mode" != --commit ]; then
   step "shell scripts" shell_scripts
+  step "no plans, only what exists" plans
   step "GitHub workflows" .venv/bin/actionlint
   step "linter" cargo clippy --workspace --all-targets --locked -- -D warnings
   step "unit and architecture tests" cargo test --workspace --locked --quiet

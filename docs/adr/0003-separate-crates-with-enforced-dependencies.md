@@ -4,7 +4,7 @@
 
 ## Context
 
-Resorts will be added often, mostly by Claude. The logic that switches a real light should not be
+Each resort is a separate change, mostly written by Claude. The logic that switches a real light should not be
 disturbed by that, and written guidance alone does not stop shortcuts.
 
 ## Decision
