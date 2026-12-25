@@ -16,4 +16,3 @@ Use Wrangler, pinned in `package.json`, with settings in `wrangler.jsonc`.
 
 - We follow the documented path for Rust.
 - We go against the general advice in the copied Cloudflare skills, which point new projects to `cf`.
-- Reconsider when Cloudflare documents Rust with `cf`. `cf migrate` converts the settings.

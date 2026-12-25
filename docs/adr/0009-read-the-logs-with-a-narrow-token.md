@@ -5,7 +5,7 @@
 ## Context
 
 Someone has to notice when the light stops working. Claude could read the logs through Cloudflare's
-connector, but that also gives access to the rest of the account. We want to grant access gradually.
+connector, but that also gives access to the rest of the account. Reading logs needs far less.
 
 ## Decision
 
@@ -21,5 +21,5 @@ connector, but that also gives access to the rest of the account. We want to gra
 ## Consequences
 
 - Claude can look at any time, up to 7 days back, which is as long as Cloudflare keeps logs.
-- Nothing checks the logs by itself. Cloudflare's alerts (`docs/setup.md`, step 4) report new problems.
+- Nothing checks the logs by itself. Cloudflare's alerts (`docs/setup.md`, step 5) report new problems.
 - The token works in every session that uses the same cloud environment.

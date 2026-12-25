@@ -18,4 +18,4 @@ tests before code. The push hook does not.
 
 - A result on one machine means the same thing on another.
 - Git hooks need `scripts/setup.sh` to have run, and can be bypassed. CI is the final gate, and it
-  needs a GitHub rule on `main` that requires the check.
+  needs a GitHub rule on `main` that requires the check (`docs/setup.md`, step 4).

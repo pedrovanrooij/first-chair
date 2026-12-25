@@ -83,7 +83,7 @@ be added to its `HEALTHY` list.
 ## Checks
 
 `scripts/check.sh` is the single definition of "good". It covers formatting, secrets, scripts, workflows,
-lints, unit tests, the crate rules above, the Cloudflare build, end-to-end tests and mutation
+plans left in the text, lints, unit tests, the crate rules above, the Cloudflare build, end-to-end tests and mutation
 testing, which makes small breaks in the code and confirms that a test notices.
 
 | When | What runs |

@@ -20,4 +20,4 @@ memory.
 ## Consequences
 
 - To undo a bad change, revert its pull request, or roll back in the Cloudflare dashboard first.
-- Until the GitHub secrets exist, the deploy job fails after every merge.
+- Without the GitHub secrets, the deploy job fails after every merge.

@@ -19,7 +19,7 @@ Cloudflare.
    ```
 
    If the account ID is missing, or Cloudflare refuses or can't be reached, this session doesn't have access yet. Tell the
-   person which part of "Let Claude open the logs" in `docs/setup.md` is missing. Cloudflare keeps logs for
+   person which part of "Let Claude open the logs" in `docs/claude-setup.md` is missing. Cloudflare keeps logs for
    up to 7 days.
 2. **Find the cause.** `docs/architecture.md` explains every event. Compare times in Mountain Time.
 

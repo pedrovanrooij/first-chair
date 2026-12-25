@@ -5,8 +5,8 @@
 ## Context
 
 Brundage counts new snow from 4:30 PM, but its page keeps showing the previous number until staff update
-it, often the next morning. We first ignored reports from before the reset, and planned to turn the light
-off at 5:00 PM. Both rules made the light harder to predict. A failed "off" command at 5:00 PM would have
+it, often the next morning. We first ignored reports from before the reset, and considered turning
+the light off at 5:00 PM. Both rules made the light harder to predict. A failed "off" command at 5:00 PM would have
 left it on all night.
 
 ## Decision

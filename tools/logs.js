@@ -1,5 +1,5 @@
 // Reads First Chair's logs from Cloudflare and reports anything that needs attention.
-// docs/setup.md explains the access it needs.
+// docs/claude-setup.md explains the access it needs.
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 
@@ -99,7 +99,7 @@ export function parseArguments(args) {
 /** The request for this Worker's log lines. */
 export function queryRequest({ CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_LOGS_TOKEN }, from, to) {
   if (!CLOUDFLARE_ACCOUNT_ID) {
-    throw new Error("CLOUDFLARE_ACCOUNT_ID is not set (docs/setup.md, step 5)");
+    throw new Error("CLOUDFLARE_ACCOUNT_ID is not set (docs/claude-setup.md, step 3)");
   }
   const headers = { "Content-Type": "application/json" };
   // In Claude's cloud environment the token is a network secret, which is added on the way out.
@@ -134,7 +134,7 @@ async function readLines(from, to) {
   const answer = await response.json().catch(() => ({}));
   if (!response.ok || !answer.success) {
     throw new Error(`Refused: HTTP ${response.status} ${JSON.stringify(answer.errors ?? "")}. ` +
-      "Check the token (docs/setup.md, step 5)");
+      "Check the token (docs/claude-setup.md, step 3)");
   }
   const lines = answer.result?.events?.events;
   if (!Array.isArray(lines)) throw new Error("Cloudflare's answer has no list of events");
