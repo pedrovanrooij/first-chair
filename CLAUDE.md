@@ -10,6 +10,10 @@ Turns a TP-Link light on when a ski resort reports enough new snow. Rust on Clou
 3. Run `scripts/check.sh`. It must end with "All checks passed." CI runs the same command.
 4. Before the pull request is ready, review your diff against `docs/architecture.md`, and paste the
    check output into the pull request as evidence.
+5. **Keep the title and description current.** They describe what merging would change now, not how the
+   work got there. After every push, and whenever a decision changes, reread them against the whole diff
+   (`git diff origin/main...`). Rewrite what is no longer true, and leave out earlier versions and dropped
+   ideas. Replace the check output with the latest run.
 
 If a mistake gets past the checks, add a check that would have caught it.
 
