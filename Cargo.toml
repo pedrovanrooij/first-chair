@@ -1,0 +1,42 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+rust-version = "1.91"
+
+[workspace.dependencies]
+first-chair-core = { path = "crates/core" }
+first-chair-resorts = { path = "crates/resorts" }
+first-chair-tplink = { path = "crates/tplink" }
+# "static-tz" compiles the one time zone we need into the binary: Workers have no tz database.
+jiff = { version = "1.1", default-features = false, features = ["std", "static", "tz-fat"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+worker = "0.9"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+missing_docs = "deny"
+unused = { level = "deny", priority = -1 }
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+dbg_macro = "deny"
+print_stdout = "deny"
+
+# Cloudflare's guidance: keep the Wasm small and fast to start. Do not set `strip = true`;
+# wasm-bindgen needs the section it removes.
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = "s"
