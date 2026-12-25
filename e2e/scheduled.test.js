@@ -131,11 +131,6 @@ test("reads the snow report during the window", async () => {
   );
 });
 
-test("waits when the report is from before the reset", async () => {
-  respond = page;
-  await fireAt("2026-12-25T04:00:00-07:00", /"event":"snow_report_not_updated_yet"/);
-});
-
 test("logs an error when the site is down", async () => {
   respond = (_, response) => response.writeHead(503).end("Down");
   await fireAt(
@@ -190,11 +185,13 @@ test("turns the light off when there is not enough snow", async () => {
   assert.deepEqual(commands, [0]);
 });
 
-test("turns the light off at 5 PM", async () => {
+test("follows the number on the page at every check, even one from the day before", async () => {
   respond = snowy;
-  light = 1;
-  await fireAt("2026-12-24T17:00:00-07:00", /"event":"light_switched","light":"off"/);
-  assert.deepEqual(commands, [0]);
+  await fireAt("2026-12-24T17:00:00-07:00", /"event":"light_switched","light":"on"/);
+  // The page still shows the same report the next morning. Correct a light that is wrong.
+  light = 0;
+  await fireAt("2026-12-25T04:00:00-07:00", /"event":"light_switched","light":"on"/);
+  assert.deepEqual(commands, [1, 1]);
 });
 
 test("leaves the light alone when the report can't be read", async () => {
@@ -204,8 +201,8 @@ test("leaves the light alone when the report can't be read", async () => {
   assert.deepEqual(commands, []);
 });
 
-test("reports an invalid token, even when the snow report is not ready", async () => {
-  respond = page;
+test("reports an invalid token, even when the snow report is down", async () => {
+  respond = (_, response) => response.writeHead(503).end("Down");
   tpLink = refuse(-20651, "Token expired");
   await fireAt(
     "2026-12-25T04:00:00-07:00",
