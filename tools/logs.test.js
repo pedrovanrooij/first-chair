@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { findProblems, parseEvent } from "./logs.js";
+import { findProblems, parseArguments, parseEvent, queryRequest } from "./logs.js";
 
 const at = (time) => Date.parse(time);
 const SNOW = { event: "snow_report", resort: "brundage", new_snow_inches: 7 };
@@ -105,4 +105,32 @@ test("a crash is a problem", () => {
     $metadata: { level: "error" },
   });
   assert.deepEqual(crash, { time: NOW, event: "uncaught_error", message: "Exceeded CPU Limit" });
+});
+
+test("looks back 24 hours unless told otherwise", () => {
+  assert.deepEqual(parseArguments([]), { hours: 24, all: false });
+  assert.deepEqual(parseArguments(["5"]), { hours: 5, all: false });
+  assert.deepEqual(parseArguments(["--all", "0.5"]), { hours: 0.5, all: true });
+  assert.deepEqual(parseArguments(["168", "--all"]), { hours: 168, all: true });
+  for (const bad of [["0"], ["169"], ["soon"], ["-1"], ["5", "6"], ["--al"], [""]]) {
+    assert.throws(() => parseArguments(bad), /usage/i, bad.join(" "));
+  }
+});
+
+test("asks only for this Worker's logs", () => {
+  const { url, options } = queryRequest({ CLOUDFLARE_ACCOUNT_ID: "account" }, 1, 2);
+  assert.equal(new URL(url).hostname, "api.cloudflare.com");
+  assert.match(url, /\/accounts\/account\/workers\/observability\//);
+  const { timeframe, parameters } = JSON.parse(options.body);
+  assert.deepEqual(timeframe, { from: 1, to: 2 });
+  assert.deepEqual(parameters.filters.map(({ key, value }) => [key, value]),
+    [["$metadata.service", "first-chair"]]);
+});
+
+test("uses the token it is given, or leaves that to the cloud environment", () => {
+  const authorization = (env) =>
+    queryRequest({ CLOUDFLARE_ACCOUNT_ID: "account", ...env }, 1, 2).options.headers.Authorization;
+  assert.equal(authorization({ CLOUDFLARE_LOGS_TOKEN: "made-up" }), "Bearer made-up");
+  assert.equal(authorization({}), undefined);
+  assert.throws(() => queryRequest({}, 1, 2), /CLOUDFLARE_ACCOUNT_ID/);
 });
