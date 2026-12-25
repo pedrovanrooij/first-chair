@@ -1,11 +1,16 @@
 // Reads First Chair's logs from Cloudflare and reports anything that needs attention.
-// Usage: npm run logs [-- <hours>]. docs/setup.md explains the access it needs.
+// docs/setup.md explains the access it needs.
 import { pathToFileURL } from "node:url";
+import { parseArgs } from "node:util";
+
+const USAGE = `Usage: npm run logs -- [--all] [hours]
+  hours   how far to look back, up to 168 (24 if left out)
+  --all   print every log line as JSON, with everything Cloudflare records`;
 
 const WORKER = "first-chair";
 const HALF_HOUR = 30 * 60_000;
 const TIME_TO_FINISH = 15 * 60_000;
-const MOST_EVENTS = 2000;
+const MOST_LINES = 2000;
 
 // Every other event is a problem, so a new error is noticed even if nobody lists it.
 const HEALTHY = new Set(["snow_report", "light_switched", "light_unchanged", "outside_window"]);
@@ -76,21 +81,40 @@ export function findProblems(events, from, now) {
   return problems;
 }
 
-async function readEvents(from, to) {
-  const { CLOUDFLARE_ACCOUNT_ID: account, CLOUDFLARE_LOGS_TOKEN: token } = process.env;
-  if (!account || !token) {
-    throw new Error("Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_LOGS_TOKEN (docs/setup.md, step 5)");
+/** Reads the command line. */
+export function parseArguments(args) {
+  let parsed;
+  try {
+    parsed = parseArgs({ args, options: { all: { type: "boolean" } }, allowPositionals: true });
+  } catch (error) {
+    throw new Error(`${error.message}\n${USAGE}`);
   }
-  const response = await fetch(
-    `https://api.cloudflare.com/client/v4/accounts/${account}/workers/observability/telemetry/query`,
-    {
+  const { values: { all = false }, positionals } = parsed;
+  // Cloudflare keeps logs for at most 7 days.
+  const hours = Number(positionals[0] ?? 24);
+  if (positionals.length > 1 || !(hours > 0 && hours <= 168)) throw new Error(USAGE);
+  return { hours, all };
+}
+
+/** The request for this Worker's log lines. */
+export function queryRequest({ CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_LOGS_TOKEN }, from, to) {
+  if (!CLOUDFLARE_ACCOUNT_ID) {
+    throw new Error("CLOUDFLARE_ACCOUNT_ID is not set (docs/setup.md, step 5)");
+  }
+  const headers = { "Content-Type": "application/json" };
+  // In Claude's cloud environment the token is a network secret, which is added on the way out.
+  if (CLOUDFLARE_LOGS_TOKEN) headers.Authorization = `Bearer ${CLOUDFLARE_LOGS_TOKEN}`;
+  return {
+    url: `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}` +
+      "/workers/observability/telemetry/query",
+    options: {
       method: "POST",
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      headers,
       body: JSON.stringify({
         queryId: "first-chair-logs",
         dry: true, // Don't save the query in the account.
         view: "events",
-        limit: MOST_EVENTS,
+        limit: MOST_LINES,
         timeframe: { from, to },
         parameters: {
           datasets: ["cloudflare-workers"],
@@ -99,29 +123,42 @@ async function readEvents(from, to) {
       }),
       signal: AbortSignal.timeout(30_000),
     },
-  );
+  };
+}
+
+async function readLines(from, to) {
+  const { url, options } = queryRequest(process.env, from, to);
+  const response = await fetch(url, options).catch((error) => {
+    throw new Error(`Can't reach api.cloudflare.com: ${error.cause?.message ?? error.message}`);
+  });
   const answer = await response.json().catch(() => ({}));
   if (!response.ok || !answer.success) {
-    throw new Error(`Cloudflare refused: HTTP ${response.status} ${JSON.stringify(answer.errors)}`);
+    throw new Error(`Refused: HTTP ${response.status} ${JSON.stringify(answer.errors ?? "")}. ` +
+      "Check the token (docs/setup.md, step 5)");
   }
   const lines = answer.result?.events?.events;
   if (!Array.isArray(lines)) throw new Error("Cloudflare's answer has no list of events");
-  if (lines.length >= MOST_EVENTS) throw new Error("Too many log lines. Ask for fewer hours");
-  return lines.map(parseEvent).filter(Boolean).sort((a, b) => a.time - b.time);
+  if (lines.length >= MOST_LINES) throw new Error("Too many log lines. Ask for fewer hours");
+  return lines.sort((a, b) => a.timestamp - b.timestamp);
 }
 
 async function main() {
-  const hours = Number(process.argv[2] ?? 24);
-  // Cloudflare keeps logs for at most 7 days.
-  if (!(hours > 0 && hours <= 168)) throw new Error("Hours must be between 0 and 168");
+  const { hours, all } = parseArguments(process.argv.slice(2));
   const now = Date.now();
   const from = now - hours * 3_600_000;
-  const events = await readEvents(from, now);
-  for (const { time, event, ...details } of events) {
-    if (event !== "outside_window") console.log(show(time), event, JSON.stringify(details));
+  const lines = await readLines(from, now);
+  const events = lines.map(parseEvent).filter(Boolean);
+  if (all) {
+    for (const line of lines) console.log(JSON.stringify(line));
+  } else {
+    for (const { time, event, ...details } of events) {
+      if (event !== "outside_window") console.log(show(time), event, JSON.stringify(details));
+    }
   }
   const problems = findProblems(events, from, now);
-  console.log(problems.length ? `\nProblems:\n- ${problems.join("\n- ")}` : "\nNo problems found.");
+  // Keep the summary apart, so that `--all` output stays pure JSON.
+  const summary = problems.length ? `Problems:\n- ${problems.join("\n- ")}` : "No problems found.";
+  (all ? console.error : console.log)(`\n${summary}`);
   if (problems.length) process.exitCode = 1;
 }
 

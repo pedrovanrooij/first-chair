@@ -7,9 +7,20 @@ description: Read First Chair's production logs and find out what went wrong. Us
 
 `tools/logs.js` reads the logs from Cloudflare and lists every problem: errors, checks that did not run,
 and checks that stopped before reaching the light. The "Check the logs" workflow runs it twice a day on
-GitHub, which holds the read-only token. You don't need access to Cloudflare, so don't ask for it.
+GitHub. You can also run it yourself. Both use read-only tokens for this Worker only. That is enough for
+troubleshooting, so don't ask for more access to Cloudflare.
 
-1. **Read the latest run.** Put the repository's `<owner>/<repo>` in these commands:
+1. **Open the logs.** Start with the summary, and use `--all` when you need everything, including
+   Cloudflare's own records, such as processing time and crashes:
+
+   ```sh
+   npm run logs -- 24                                 # our events and problems, last 24 hours
+   npm run --silent logs -- --all 24 > /tmp/logs.jsonl  # every line, as JSON
+   ```
+
+   If the account ID is missing, or Cloudflare refuses or can't be reached, this session doesn't have access yet. Tell the
+   person about "Let Claude open the logs" in `docs/setup.md`, and carry on with step 2.
+2. **Or read the latest run on GitHub.** Put the repository's `<owner>/<repo>` in these commands:
 
    ```sh
    gh api repos/<owner>/<repo>/actions/workflows/logs.yml/runs --jq '.workflow_runs[0] | {id, conclusion, created_at}'
@@ -17,9 +28,8 @@ GitHub, which holds the read-only token. You don't need access to Cloudflare, so
    gh api repos/<owner>/<repo>/actions/jobs/<job id>/logs
    ```
 
-2. **Get newer logs if you need them.** Start the workflow again, or ask the person to: on GitHub, open
-   **Actions**, **Check the logs**, **Run workflow**, and choose how many hours to look back. Cloudflare
-   keeps logs for up to 7 days.
+   For newer logs, ask the person to open **Actions**, **Check the logs**, **Run workflow** on GitHub, and
+   choose how many hours to look back. Cloudflare keeps logs for up to 7 days.
 3. **Find the cause.** `docs/architecture.md` explains every event. Compare times in Mountain Time.
 
    | Problem | What to do |

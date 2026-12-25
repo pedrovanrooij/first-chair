@@ -61,6 +61,21 @@ The "Check the logs" workflow looks for problems twice a day. It needs its own t
 To run it now, open **Actions** on GitHub, then **Check the logs**, then **Run workflow**. The run fails if
 it finds a problem, and lists what it found.
 
+### Let Claude open the logs
+
+This lets Claude read every log line of this Worker while it troubleshoots, with the same kind of token.
+
+1. In Cloudflare, create a second token with the same scope and role, so that you can remove either one
+   without affecting the other.
+2. In Claude, open the settings of the cloud environment that this project uses. Under **Network secrets**,
+   save the token for the host `api.cloudflare.com`, so that the header reads
+   `Authorization: Bearer <token>`. Claude can use it, but can't see it.
+3. In the same settings, allow the domain `api.cloudflare.com`, and add your account ID as the environment
+   variable `CLOUDFLARE_ACCOUNT_ID`.
+4. Start a new session.
+
+On your own computer, set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_LOGS_TOKEN` instead.
+
 ## When the token stops working
 
 The log shows `tplink_token_invalid` at every check, and the light stays as it is.

@@ -7,7 +7,7 @@
   },
   "scripts": {
     "e2e": "node --test --test-reporter=spec e2e/*.test.js",
-    "logs": "node tools/logs.js",
+    "logs": "NODE_USE_ENV_PROXY=1 node tools/logs.js",
     "test:tools": "node --test tools/*.test.js"
   },
   "devDependencies": {
