@@ -1,2 +1,5 @@
 # The Cloudflare entry point only runs inside the Workers runtime, so e2e/ covers it.
-exclude_re = ["scheduled\\("]
+exclude_re = ["replace scheduled with"]
+# Our lints reject the unused code that a break leaves behind. Without this, most breaks fail to
+# compile and prove nothing.
+cap_lints = true
