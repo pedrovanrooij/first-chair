@@ -1,6 +1,7 @@
 # First Chair
 
-Turns a TP-Link light on when a ski resort reports enough new snow. Rust on Cloudflare Workers.
+Tracks ski resort conditions, and turns a TP-Link light on when there is enough new snow. Rust on
+Cloudflare Workers.
 
 ## Every change
 

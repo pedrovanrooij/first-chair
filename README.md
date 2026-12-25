@@ -1,13 +1,16 @@
 # First Chair
 
-Turns a light on when your ski resort reports enough new snow.
+Tracks ski resort conditions, and turns a light on when there is enough new snow.
 
-A small Rust program on Cloudflare Workers reads the resort's snow report every 30 minutes, from
-4 AM to 5 PM Mountain Time. When the new snow reaches your threshold, it switches on a TP-Link Kasa plug.
-When the number drops below it, it switches the plug off.
+**Conditions.** A small Rust program on Cloudflare Workers reads the resort's snow report every 30 minutes,
+from 4 AM to 5 PM Mountain Time, and logs the new snow. It tracks one resort,
+[Brundage Mountain](https://brundage.com/on-the-mountain/snow-report/) in Idaho, using the fresh snow since
+4:30 PM at the base.
 
-It tracks one resort, [Brundage Mountain](https://brundage.com/on-the-mountain/snow-report/) in Idaho,
-using the fresh snow since 4:30 PM at the base. It has been running since December 2026.
+**The light.** When the new snow reaches your threshold, it switches on a TP-Link Kasa plug. When the number
+drops below it, it switches the plug off.
+
+First Chair has been running since December 2026.
 
 ## Run your own
 
