@@ -10,6 +10,10 @@ Turns a TP-Link light on when a ski resort reports enough new snow. Rust on Clou
 3. Run `scripts/check.sh`. It must end with "All checks passed." CI runs the same command.
 4. Before the pull request is ready, review your diff against `docs/architecture.md`, and paste the
    check output into the pull request as evidence.
+5. **Keep the title and description current.** They describe what merging would change now, not how the
+   work got there. After every push, and whenever a decision changes, reread them against the whole diff
+   (`git diff origin/main...`). Rewrite what is no longer true, and leave out earlier versions and dropped
+   ideas. Replace the check output with the latest run.
 
 If a mistake gets past the checks, add a check that would have caught it.
 
@@ -21,6 +25,7 @@ If a mistake gets past the checks, add a check that would have caught it.
 | `scripts/check.sh` | Every check, as CI runs them |
 | `scripts/check.sh --fast` | Everything except mutation testing. The pre-push hook runs it |
 | `cargo test -p first-chair-core` | One crate's tests while you work |
+| `npm run logs` | Problems in the production logs. It needs access, so use the `check-logs` skill |
 | `npm run e2e` | The real Worker in Cloudflare's local runtime |
 
 Claude Code hooks in `.claude/settings.json` do not run in Claude project threads. The git hooks and
@@ -41,4 +46,5 @@ CI do, so never skip them with `--no-verify`.
 - `docs/setup.md`: deployment, secrets and thresholds, and what to do when the TP-Link token stops working.
 - `docs/adr/`: why things are the way they are. Add an ADR for each major decision.
 - `.claude/skills/onboard-resort/`: how to add a ski resort.
+- `.claude/skills/check-logs/`: how to investigate problems in production.
 - `.claude/skills/`: Cloudflare's own guidance. This project uses Wrangler, not `cf` (ADR 0002).

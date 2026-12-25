@@ -50,6 +50,21 @@ In the Cloudflare dashboard, open the **Issues** page, then **Automations**, and
 Choose the occurrence threshold `1` and where to send the message. Add a second one for issues that come
 back after a period without errors. Otherwise, the same problem is not announced again.
 
+## 5. Let Claude open the logs
+
+This lets Claude read every log line of this Worker while it troubleshoots, and nothing else in Cloudflare.
+
+1. In Cloudflare, go to **Manage Account**, then **Account API Tokens**, and create a token.
+2. Set its scope to **Specified Workers**, select `first-chair`, and choose the role **Metadata Read-Only**.
+3. In Claude, open the settings of the cloud environment that this project uses. Under **Network secrets**,
+   save the token for the host `api.cloudflare.com`, so that the header reads
+   `Authorization: Bearer <token>`. Claude can use it, but can't see it.
+4. In the same settings, allow the domain `api.cloudflare.com`, and add your account ID as the environment
+   variable `CLOUDFLARE_ACCOUNT_ID`. The variable needs a new session.
+
+Then ask Claude to check the logs. On your own computer, set `CLOUDFLARE_ACCOUNT_ID` and
+`CLOUDFLARE_LOGS_TOKEN` instead, and run `npm run logs`.
+
 ## When the token stops working
 
 The log shows `tplink_token_invalid` at every check, and the light stays as it is.
