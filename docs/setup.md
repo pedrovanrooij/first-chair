@@ -31,8 +31,9 @@ it, and later deployments keep it.
 
 ## 3. Let GitHub deploy
 
-1. In Cloudflare, go to **Account API tokens** and select **Create Token**. Under **Permission policies**,
-   open **Custom** and select **Edit Cloudflare Workers**. Limit it to your account.
+1. In Cloudflare, open **first-chair**, then **Settings**. Under **Builds**, find **API token for external
+   CI/CD** and select **Create token**. This token can deploy only this Worker. Leave **Git repository**
+   unconnected, because Cloudflare would then deploy without waiting for our checks.
 2. In the GitHub repository, go to **Settings**, **Secrets and variables**, **Actions**. Add these
    repository secrets:
 

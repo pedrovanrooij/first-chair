@@ -3,7 +3,7 @@
 First Chair is one Cloudflare Worker with no public address. A schedule wakes it every 30 minutes.
 It reads snow reports, decides whether each light should be on, and tells TP-Link.
 
-**Status:** the whole program works against a stand-in for TP-Link. The first deployment comes next.
+**Status:** deployed on Cloudflare since 2026-12-24, with one resort.
 
 ## Crates
 

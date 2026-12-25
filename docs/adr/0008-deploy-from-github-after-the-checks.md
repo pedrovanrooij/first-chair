@@ -11,8 +11,10 @@ memory.
 
 - Each merge to `main` runs `scripts/check.sh` on GitHub, then deploys the same commit with Wrangler. A
   failed check stops the deployment.
-- GitHub holds a Cloudflare token that can only edit Workers. TP-Link's token, the `deviceId` and the
+- GitHub holds a Cloudflare token that can deploy only this Worker. TP-Link's token, the `deviceId` and the
   thresholds stay in Cloudflare, where GitHub never sees them.
+- We don't connect the repository to Cloudflare's own builds. They would deploy a second time, without
+  waiting for the checks.
 - Only a push to `main` can deploy. Pull requests run without the Cloudflare token.
 
 ## Consequences
