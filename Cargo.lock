@@ -79,6 +79,7 @@ name = "first-chair-resorts"
 version = "0.1.0"
 dependencies = [
  "first-chair-core",
+ "jiff",
 ]
 
 [[package]]
@@ -95,7 +96,9 @@ dependencies = [
  "first-chair-core",
  "first-chair-resorts",
  "first-chair-tplink",
+ "futures-util",
  "jiff",
+ "serde_json",
  "worker",
 ]
 

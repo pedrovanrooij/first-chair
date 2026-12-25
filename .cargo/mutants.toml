@@ -1,5 +1,6 @@
-# The Cloudflare entry point only runs inside the Workers runtime, so e2e/ covers it.
-exclude_re = ["replace scheduled with"]
+# This file only holds code that needs the Workers runtime, which unit tests cannot run. The
+# end-to-end tests cover it. Everything else in the worker crate belongs in check.rs.
+exclude_globs = ["crates/worker/src/lib.rs"]
 # Our lints reject the unused code that a break leaves behind. Without this, most breaks fail to
 # compile and prove nothing.
 cap_lints = true

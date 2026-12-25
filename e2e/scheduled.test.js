@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { createServer as createSite } from "node:http";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -14,6 +15,8 @@ let port;
 let worker;
 let state;
 let output = "";
+let site; // Stands in for the resorts' websites.
+let respond;
 
 async function freePort() {
   const server = createServer().listen(0, "127.0.0.1");
@@ -45,15 +48,18 @@ async function fireAt(time, expected) {
   const response = await fetch(`http://127.0.0.1:${port}/cdn-cgi/local/scheduled?${query}`);
   assert.equal(response.status, 200);
   assert.equal((await response.json()).outcome, "ok");
-  await waitFor(expected, from, 10_000);
+  await waitFor(expected, from, 15_000);
 }
 
 before(async () => {
   port = await freePort();
   state = await mkdtemp(join(tmpdir(), "first-chair-e2e-"));
+  site = createSite((request, response) => respond(request, response)).listen(0, "127.0.0.1");
+  await once(site, "listening");
   worker = spawn(
     "node_modules/.bin/wrangler",
-    ["dev", "--ip", "127.0.0.1", "--port", String(port), "--persist-to", state],
+    ["dev", "--ip", "127.0.0.1", "--port", String(port), "--persist-to", state,
+      "--var", `TEST_SITE:http://127.0.0.1:${site.address().port}`],
     {
       detached: true, // Its own process group, so `after` can stop the runtime too.
       env: { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" },
@@ -71,13 +77,57 @@ after(async () => {
     process.kill(-worker.pid, "SIGTERM");
     await once(worker, "exit");
   }
+  site?.closeAllConnections();
+  site?.close();
   if (state) await rm(state, { recursive: true, force: true });
 });
 
-test("checks during the window", async () => {
-  await fireAt("2026-12-24T04:00:00-07:00", /check: no resorts yet/);
+const sample = await readFile("crates/resorts/tests/samples/brundage-2026-12-24.html", "utf8");
+const page = (request, response) => {
+  assert.equal(request.url, "/on-the-mountain/snow-report/");
+  response.end(sample);
+};
+
+test("reads the snow report during the window", async () => {
+  respond = page;
+  await fireAt(
+    "2026-12-24T13:00:00-07:00",
+    /"event":"snow_report","new_snow_inches":0\.0,"reported_at":"2026-12-24T19:32:00Z","resort":"brundage"/,
+  );
 });
 
-test("does nothing outside the window", async () => {
-  await fireAt("2026-12-24T03:30:00-07:00", /skipped: outside window/);
+test("waits when the report is from before the reset", async () => {
+  respond = page;
+  await fireAt("2026-12-25T04:00:00-07:00", /"event":"snow_report_not_updated_yet"/);
+});
+
+test("logs an error when the site is down", async () => {
+  respond = (_, response) => response.writeHead(503).end("Down");
+  await fireAt(
+    "2026-12-24T13:00:00-07:00",
+    /"error":"HTTP 503","event":"snow_report_unavailable","resort":"brundage"/,
+  );
+});
+
+test("gives up on a site that never answers", async () => {
+  respond = () => {};
+  await fireAt(
+    "2026-12-24T13:00:00-07:00",
+    /"error":"no answer within 10 seconds","event":"snow_report_unavailable"/,
+  );
+});
+
+test("logs an error when the page has changed", async () => {
+  respond = (_, response) => response.end("<html>New design!</html>");
+  await fireAt("2026-12-24T13:00:00-07:00", /"event":"snow_report_unreadable"/);
+});
+
+test("does not visit the site outside the window", async () => {
+  let visits = 0;
+  respond = (_, response) => {
+    visits += 1;
+    response.end(sample);
+  };
+  await fireAt("2026-12-24T03:30:00-07:00", /"event":"outside_window"/);
+  assert.equal(visits, 0);
 });
