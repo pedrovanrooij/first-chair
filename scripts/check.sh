@@ -49,6 +49,7 @@ step "secrets" secrets
 step "TP-Link device IDs" device_ids
 if [ "$mode" != --commit ]; then
   step "shell scripts" shell_scripts
+  step "GitHub workflows" .venv/bin/actionlint
   step "linter" cargo clippy --workspace --all-targets --locked -- -D warnings
   step "unit and architecture tests" cargo test --workspace --locked --quiet
   step "Cloudflare build" npx --no-install wrangler deploy --dry-run

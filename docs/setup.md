@@ -1,43 +1,57 @@
-# Set up the light
+# Set up First Chair
 
-You need a TP-Link Kasa plug that works in the Kasa app, and a Cloudflare account.
+You need a TP-Link Kasa plug that works in the Kasa app, and a Cloudflare account. Everything here works
+in a browser.
 
-## Secrets
+**Never put a token, a password or a `deviceId` in this repository, an issue or a chat.**
 
-These live only in Cloudflare. Never put them in this repository, an issue or a chat.
+## 1. Create the Worker
 
-| Secret | What it is |
+In the [Cloudflare dashboard](https://dash.cloudflare.com), go to **Workers & Pages**:
+
+1. Select **Create application**, then **Start with Hello World!** and **Get started**.
+2. Name it `first-chair` exactly, and select **Deploy**. The first real deployment replaces its code and
+   removes its public address.
+
+## 2. Add its settings
+
+Open **first-chair**, then **Settings**. Under **Variables and Secrets**, add these and select **Deploy**:
+
+| Name | Type | Value |
+| --- | --- | --- |
+| `TPLINK_TOKEN` | Secret | The access token from TP-Link's `login` request |
+| `TPLINK_DEVICE_ID_BRUNDAGE` | Secret | The `deviceId` of Brundage's light, from the `getDeviceList` request |
+| `SNOW_THRESHOLD_INCHES_BRUNDAGE` | Text | Inches of new snow that turn the light on, such as `3` or `4.5` |
+
+Each resort has its own light and threshold. The names end in its id, in capitals and with `_` for `-`.
+
+Deploying fails if a secret is missing. If a threshold is missing, the log shows `threshold_missing` at
+every check, and the light stays as it is. You can change a threshold here at any time. The next check uses
+it, and later deployments keep it.
+
+## 3. Let GitHub deploy
+
+1. In Cloudflare, go to **Account API tokens** and select **Create Token**. Under **Permission policies**,
+   open **Custom** and select **Edit Cloudflare Workers**. Limit it to your account.
+2. In the GitHub repository, go to **Settings**, **Secrets and variables**, **Actions**. Add these
+   repository secrets:
+
+| Name | Value |
 | --- | --- |
-| `TPLINK_TOKEN` | The access token from TP-Link's `login` request |
-| `TPLINK_DEVICE_ID_BRUNDAGE` | The `deviceId` of Brundage's light, from the `getDeviceList` request |
+| `CLOUDFLARE_API_TOKEN` | The token you just created |
+| `CLOUDFLARE_ACCOUNT_ID` | Your account ID, shown in **Workers & Pages** |
 
-Each resort has its own `TPLINK_DEVICE_ID_<RESORT>`, with its id in capitals and `_` for `-`.
+Every merge to `main` now deploys, once all the checks pass.
 
-Run these commands on your own computer. Each one asks for the value, so it doesn't end up in your
-command history.
+## 4. Get alerts
 
-```sh
-npx wrangler secret put TPLINK_TOKEN
-npx wrangler secret put TPLINK_DEVICE_ID_BRUNDAGE
-```
-
-`wrangler deploy` refuses to deploy until every secret is set.
-
-## Threshold
-
-`SNOW_THRESHOLD_INCHES_BRUNDAGE` is how many inches of new snow turn the light on, such as `3` or `4.5`.
-It isn't secret. Set or change it in the Cloudflare dashboard:
-
-1. Open **Workers & Pages**, then **first-chair**, then **Settings**.
-2. Under **Variables and Secrets**, add the variable with the type **Text**, or edit it.
-3. Select **Deploy**. The next check uses the new value.
-
-Later deployments keep it. Until it is set, the log shows `threshold_missing` at every check and the
-light stays as it is.
+In the Cloudflare dashboard, open the **Issues** page, then **Automations**, and select **Add automation**.
+Choose the occurrence threshold `1` and where to send the message. Add a second one for issues that come
+back after a period without errors. Otherwise, the same problem is not announced again.
 
 ## When the token stops working
 
 The log shows `tplink_token_invalid` at every check, and the light stays as it is.
 
 1. Send TP-Link's `login` request again to get a new token.
-2. Run `npx wrangler secret put TPLINK_TOKEN` and paste it. It takes effect at the next check.
+2. Edit `TPLINK_TOKEN` as in step 2. The next check uses it.
