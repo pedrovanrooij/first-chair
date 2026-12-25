@@ -97,6 +97,7 @@ dependencies = [
  "first-chair-resorts",
  "first-chair-tplink",
  "jiff",
+ "serde_json",
  "worker",
 ]
 

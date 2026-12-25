@@ -18,4 +18,5 @@ first-chair-core.workspace = true
 first-chair-resorts.workspace = true
 first-chair-tplink.workspace = true
 jiff.workspace = true
+serde_json.workspace = true
 worker.workspace = true
