@@ -10,6 +10,7 @@ use serde_json::{Value, json};
 pub const ENDPOINT: &str = "https://wap.tplinkcloud.com/";
 
 const TOKEN_EXPIRED: i64 = -20651;
+const TOKEN_INCORRECT: i64 = -20652;
 const DEVICE_OFFLINE: i64 = -20571;
 
 /// Why TP-Link did not do what we asked.
@@ -111,7 +112,7 @@ fn answer(response: &str, command: &str) -> Result<Value, Error> {
 /// the message, because it could repeat something private.
 fn refusal(code: i64, message: &str) -> Error {
     match code {
-        TOKEN_EXPIRED => Error::TokenInvalid { code },
+        TOKEN_EXPIRED | TOKEN_INCORRECT => Error::TokenInvalid { code },
         DEVICE_OFFLINE => Error::Offline,
         _ if message.to_ascii_lowercase().contains("token") => Error::TokenInvalid { code },
         _ => Error::Rejected { code },
