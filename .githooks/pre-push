@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Blocks pushes to main and pushes that would fail CI.
+set -euo pipefail
+pushing=false
+while read -r _ local_sha remote_ref _; do
+  if [ "$remote_ref" = refs/heads/main ]; then
+    echo "Push to a branch and open a pull request: main only changes through pull requests." >&2
+    exit 1
+  fi
+  [[ $local_sha =~ ^0+$ ]] || pushing=true
+done
+if $pushing; then
+  exec "$(git rev-parse --show-toplevel)/scripts/check.sh" --fast
+fi
