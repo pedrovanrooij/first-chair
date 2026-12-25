@@ -96,6 +96,7 @@ dependencies = [
  "first-chair-core",
  "first-chair-resorts",
  "first-chair-tplink",
+ "futures-util",
  "jiff",
  "serde_json",
  "worker",

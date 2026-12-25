@@ -48,7 +48,7 @@ async function fireAt(time, expected) {
   const response = await fetch(`http://127.0.0.1:${port}/cdn-cgi/local/scheduled?${query}`);
   assert.equal(response.status, 200);
   assert.equal((await response.json()).outcome, "ok");
-  await waitFor(expected, from, 10_000);
+  await waitFor(expected, from, 15_000);
 }
 
 before(async () => {
@@ -77,6 +77,7 @@ after(async () => {
     process.kill(-worker.pid, "SIGTERM");
     await once(worker, "exit");
   }
+  site?.closeAllConnections();
   site?.close();
   if (state) await rm(state, { recursive: true, force: true });
 });
@@ -105,6 +106,14 @@ test("logs an error when the site is down", async () => {
   await fireAt(
     "2026-12-24T13:00:00-07:00",
     /"error":"HTTP 503","event":"snow_report_unavailable","resort":"brundage"/,
+  );
+});
+
+test("gives up on a site that never answers", async () => {
+  respond = () => {};
+  await fireAt(
+    "2026-12-24T13:00:00-07:00",
+    /"error":"no answer within 10 seconds","event":"snow_report_unavailable"/,
   );
 });
 

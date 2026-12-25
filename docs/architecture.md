@@ -3,8 +3,7 @@
 First Chair is one Cloudflare Worker with no public address. A schedule wakes it every 30 minutes.
 It reads snow reports, decides whether each light should be on, and tells TP-Link.
 
-**Status:** the schedule, the time window and all the checks exist. Snow reports arrive in step 2
-and the light in step 3, so a run currently logs that there are no resorts yet.
+**Status:** each check reads the snow reports and logs what it found. The light comes next.
 
 ## Crates
 
@@ -38,6 +37,24 @@ both files updated, and an ADR.
 Checks run at 4:00 AM, every 30 minutes, until 5:00 PM Mountain Time: 27 a day. Cloudflare's
 schedules use UTC, so `wrangler.jsonc` covers the hours needed in both summer and winter, and
 `core::schedule` skips the extra runs. That keeps the hours right when the clocks change.
+
+## Readings
+
+`resorts` turns each page into a `Reading`: inches of new snow and when the resort updated it. A reading
+counts only if it is newer than the resort's daily reset (ADR 0005).
+
+## Log events
+
+Every line is JSON with an `event`. Errors go to the error log, so Cloudflare can alert on them.
+
+| Event | Error | Meaning |
+| --- | --- | --- |
+| `snow_report` | | A current reading |
+| `snow_report_not_updated_yet` | | The page still shows the period before the reset |
+| `snow_report_unavailable` | Yes | The site did not answer, or answered with an error |
+| `snow_report_unreadable` | Yes | The page changed, or shows something unexpected |
+| `outside_window` | | The run was outside 4 AM to 5 PM |
+| `invalid_scheduled_time` | Yes | Cloudflare sent an impossible time |
 
 ## Checks
 

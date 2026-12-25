@@ -13,7 +13,8 @@ rust-version = "1.91"
 first-chair-core = { path = "crates/core" }
 first-chair-resorts = { path = "crates/resorts" }
 first-chair-tplink = { path = "crates/tplink" }
-# "static-tz" compiles the one time zone we need into the binary: Workers have no tz database.
+futures-util = { version = "0.3", default-features = false }
+# "static" compiles the one time zone we need into the binary: Workers have no tz database.
 jiff = { version = "1.1", default-features = false, features = ["std", "static", "tz-fat"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
