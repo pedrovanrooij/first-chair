@@ -6,7 +6,9 @@
     "node": ">=22.19.0"
   },
   "scripts": {
-    "e2e": "node --test --test-reporter=spec e2e/*.test.js"
+    "e2e": "node --test --test-reporter=spec e2e/*.test.js",
+    "logs": "node tools/logs.js",
+    "test:tools": "node --test tools/*.test.js"
   },
   "devDependencies": {
     "wrangler": "4.177.0"
