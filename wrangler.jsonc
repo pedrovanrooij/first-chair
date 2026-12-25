@@ -12,8 +12,14 @@
   // Cron runs in UTC. These hours cover 4 AM to 5 PM Mountain Time in both summer and winter;
   // first_chair_core::schedule makes the exact call.
   "triggers": { "crons": ["*/30 10-23,0 * * *"] },
+  // Deploying fails until these are set in Cloudflare. docs/setup.md explains how.
+  "secrets": {
+    "required": ["TPLINK_TOKEN", "TPLINK_DEVICE_ID_BRUNDAGE"]
+  },
   "observability": {
     "enabled": true,
+    // Groups errors, such as tplink_token_invalid, so that Cloudflare can send alerts.
+    "issues": { "enabled": true },
     "traces": { "enabled": true }
   }
 }

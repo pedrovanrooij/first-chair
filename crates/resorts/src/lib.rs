@@ -18,6 +18,8 @@ pub struct Resort {
     pub report_url: &'static str,
     /// When the resort starts counting new snow each day, in Mountain Time.
     pub resets_at: Time,
+    /// The light is on from this many inches of new snow.
+    pub light_on_from: f64,
     /// Reads the text of the report.
     pub read: fn(&str) -> Result<Reading, ReadError>,
 }

@@ -5,7 +5,8 @@ description: Add a ski resort to First Chair, from its snow report link to an op
 
 # Onboard a resort
 
-You need the link to the resort's snow report. If it is missing, ask for it. Each resort is one pull
+You need the link to the resort's snow report, and how many inches should turn the light on. If either is
+missing, ask for it. Each resort is one pull
 request.
 
 Use `crates/resorts/src/brundage.rs` and its tests as the example. ADR 0005 explains the design.
@@ -24,9 +25,12 @@ Use `crates/resorts/src/brundage.rs` and its tests as the example. ADR 0005 expl
    changed layout, and other numbers on the page that must not be used. Problems must return a
    `ReadError`, never zero inches.
 6. **Write the reader** in `crates/resorts/src/<id>.rs`: a `RESORT` value and a `read` function that
-   returns a `Reading`. Add it to `RESORTS` in `lib.rs`. Use the helpers in `text.rs`. It parses text and
+   returns a `Reading`. Add it to `RESORTS` in `lib.rs`, its threshold to the test
+   in `registry.rs`, and its device ID secret to `secrets.required` in `wrangler.jsonc` and to
+   `docs/setup.md`. Use the helpers in `text.rs`. It parses text and
    never sends requests.
 7. **Compare with the live page.** Run `cargo run -p first-chair-resorts --example read -- <id> <file>`
    on a page you just downloaded, and check the result against what the page shows a visitor.
 8. **Run `scripts/check.sh`** and open a pull request. Include the link, the live number you compared,
-   when you compared it, and the check output.
+   when you compared it, and the check output. Say that the new
+   secret must be set before merging.

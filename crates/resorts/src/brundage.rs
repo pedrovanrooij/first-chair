@@ -15,6 +15,7 @@ pub(crate) const RESORT: Resort = Resort {
     id: "brundage",
     report_url: "https://brundage.com/on-the-mountain/snow-report/",
     resets_at: time(16, 30, 0, 0),
+    light_on_from: 3.0,
     read,
 };
 

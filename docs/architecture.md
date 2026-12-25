@@ -3,7 +3,7 @@
 First Chair is one Cloudflare Worker with no public address. A schedule wakes it every 30 minutes.
 It reads snow reports, decides whether each light should be on, and tells TP-Link.
 
-**Status:** each check reads the snow reports and logs what it found. The light comes next.
+**Status:** the whole program works against a stand-in for TP-Link. It is not deployed yet.
 
 ## Crates
 
@@ -43,6 +43,18 @@ schedules use UTC, so `wrangler.jsonc` covers the hours needed in both summer an
 `resorts` turns each page into a `Reading`: inches of new snow and when the resort updated it. A reading
 counts only if it is newer than the resort's daily reset (ADR 0005).
 
+## The light
+
+Each resort has one light, which is on from the resort's threshold up (`light_on_from`). Every check:
+
+1. `core::light` picks the wanted state. Without a current reading there is none, so the light stays as
+   it is. The 5:00 PM check always wants it off.
+2. The worker asks TP-Link whether the light is on, even when no state is wanted. That is how an invalid
+   token gets noticed.
+3. It sends a command only if the light is wrong.
+
+ADR 0006 has the reasons. `docs/setup.md` covers the secrets.
+
 ## Log events
 
 Every line is JSON with an `event`. Errors go to the error log, so Cloudflare can alert on them.
@@ -53,6 +65,14 @@ Every line is JSON with an `event`. Errors go to the error log, so Cloudflare ca
 | `snow_report_not_updated_yet` | | The page still shows the period before the reset |
 | `snow_report_unavailable` | Yes | The site did not answer, or answered with an error |
 | `snow_report_unreadable` | Yes | The page changed, or shows something unexpected |
+| `light_switched` | | We turned the light on or off |
+| `light_unchanged` | | The light was already right, or there was no current reading |
+| `tplink_token_invalid` | Yes | The access token must be replaced (`docs/setup.md`) |
+| `secret_missing` | Yes | A Cloudflare secret is not set |
+| `light_offline` | Yes | TP-Link can't reach the plug |
+| `tplink_unavailable` | Yes | TP-Link did not answer, or answered with an HTTP error |
+| `tplink_rejected` | Yes | TP-Link or the plug refused, with this code |
+| `tplink_unreadable` | Yes | TP-Link's answer is not in the format we know |
 | `outside_window` | | The run was outside 4 AM to 5 PM |
 | `invalid_scheduled_time` | Yes | Cloudflare sent an impossible time |
 

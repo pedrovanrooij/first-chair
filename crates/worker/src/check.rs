@@ -1,6 +1,6 @@
 //! What one scheduled check found, as a line for the log.
 
-use first_chair_core::schedule::is_check_time;
+use first_chair_core::{reading::Inches, schedule::is_check_time};
 use first_chair_resorts::Resort;
 use jiff::Timestamp;
 use serde_json::{Value, json};
@@ -15,14 +15,14 @@ pub struct Entry {
 }
 
 impl Entry {
-    fn info(details: Value) -> Self {
+    pub(crate) fn info(details: Value) -> Self {
         Self {
             is_error: false,
             details,
         }
     }
 
-    fn error(details: Value) -> Self {
+    pub(crate) fn error(details: Value) -> Self {
         Self {
             is_error: true,
             details,
@@ -44,34 +44,44 @@ pub fn start(scheduled_ms: i64) -> Result<Timestamp, Entry> {
 }
 
 /// Describes the result of fetching `resort`'s report: its text, or why the fetch failed.
+///
+/// Also returns the new snow, if the report is current.
 #[must_use]
-pub fn describe(resort: &Resort, page: Result<&str, &str>, now: Timestamp) -> Entry {
+pub fn describe(
+    resort: &Resort,
+    page: Result<&str, &str>,
+    now: Timestamp,
+) -> (Entry, Option<Inches>) {
+    let unusable = |entry| (entry, None);
     let page = match page {
         Ok(page) => page,
         Err(error) => {
-            return Entry::error(json!({
+            return unusable(Entry::error(json!({
                 "event": "snow_report_unavailable",
                 "resort": resort.id,
                 "error": error,
-            }));
+            })));
         }
     };
     match (resort.read)(page) {
-        Err(error) => Entry::error(json!({
+        Err(error) => unusable(Entry::error(json!({
             "event": "snow_report_unreadable",
             "resort": resort.id,
             "error": error.to_string(),
-        })),
-        Ok(reading) if !reading.is_current(now, resort.resets_at) => Entry::info(json!({
+        }))),
+        Ok(reading) if !reading.is_current(now, resort.resets_at) => unusable(Entry::info(json!({
             "event": "snow_report_not_updated_yet",
             "resort": resort.id,
             "reported_at": reading.reported_at.to_string(),
-        })),
-        Ok(reading) => Entry::info(json!({
-            "event": "snow_report",
-            "resort": resort.id,
-            "new_snow_inches": reading.new_snow.get(),
-            "reported_at": reading.reported_at.to_string(),
-        })),
+        }))),
+        Ok(reading) => (
+            Entry::info(json!({
+                "event": "snow_report",
+                "resort": resort.id,
+                "new_snow_inches": reading.new_snow.get(),
+                "reported_at": reading.reported_at.to_string(),
+            })),
+            Some(reading.new_snow),
+        ),
     }
 }
