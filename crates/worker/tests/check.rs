@@ -12,7 +12,6 @@ use serde_json::json;
 const RESORT: Resort = Resort {
     id: "test-hill",
     report_url: "https://example.com/snow",
-    light_on_from: 3.0,
     read: |page| match page {
         "broken" => Err(ReadError::Missing("snow")),
         _ => Ok(Reading {

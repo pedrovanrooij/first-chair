@@ -5,8 +5,6 @@ use first_chair_core::{
     reading::Inches,
 };
 
-const THRESHOLD: f64 = 3.0;
-
 #[test]
 fn the_light_is_on_from_the_threshold_up() {
     for (inches, light) in [
@@ -16,7 +14,7 @@ fn the_light_is_on_from_the_threshold_up() {
         (3.1, Light::On),
     ] {
         assert_eq!(
-            wanted(Inches::new(inches), THRESHOLD),
+            wanted(Inches::new(inches), Inches::new(3.0)),
             Some(light),
             "{inches} inches"
         );
@@ -25,7 +23,12 @@ fn the_light_is_on_from_the_threshold_up() {
 
 #[test]
 fn without_a_usable_reading_the_light_stays_as_it_is() {
-    assert_eq!(wanted(None, THRESHOLD), None);
+    assert_eq!(wanted(None, Inches::new(3.0)), None);
+}
+
+#[test]
+fn without_a_threshold_the_light_stays_as_it_is() {
+    assert_eq!(wanted(Inches::new(20.0), None), None);
 }
 
 #[test]

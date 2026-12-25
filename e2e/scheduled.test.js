@@ -67,6 +67,7 @@ before(async () => {
     "node_modules/.bin/wrangler",
     ["dev", "--ip", "127.0.0.1", "--port", String(port), "--persist-to", state,
       "--var", `TEST_SITE:http://127.0.0.1:${site.address().port}`,
+      "--var", "SNOW_THRESHOLD_INCHES_BRUNDAGE:4.5",
       "--var", `TPLINK_TOKEN:${TOKEN}`, "--var", `TPLINK_DEVICE_ID_BRUNDAGE:${DEVICE_ID}`],
     {
       detached: true, // Its own process group, so `after` can stop the runtime too.
@@ -162,12 +163,13 @@ test("does not visit the site outside the window", async () => {
   assert.equal(visits, 0);
 });
 
-const snowy = (request, response) => {
+const snowing = (inches) => (_, response) => {
   const [before, base] = sample.split(/(?=<h2 class="weather-conditions-widget-title">Base)/);
   const fresh = /(Since 4:30 PM<\/span>\s*<span class="snow-fall">)0/;
   assert.match(base, fresh);
-  response.end(before + base.replace(fresh, "$15"));
+  response.end(before + base.replace(fresh, `$1${inches}`));
 };
+const snowy = snowing(5);
 const NOON = "2026-12-24T13:00:00-07:00";
 
 test("turns the light on when there is enough snow, and only once", async () => {
@@ -178,8 +180,8 @@ test("turns the light on when there is enough snow, and only once", async () => 
   assert.deepEqual(commands, [1]);
 });
 
-test("turns the light off when there is not enough snow", async () => {
-  respond = page;
+test("turns the light off when there is less snow than the variable in Cloudflare", async () => {
+  respond = snowing(4);
   light = 1;
   await fireAt(NOON, /"event":"light_switched","light":"off"/);
   assert.deepEqual(commands, [0]);
