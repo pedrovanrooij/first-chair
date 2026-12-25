@@ -87,6 +87,7 @@ name = "first-chair-tplink"
 version = "0.1.0"
 dependencies = [
  "first-chair-core",
+ "serde_json",
 ]
 
 [[package]]

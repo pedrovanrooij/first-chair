@@ -5,7 +5,8 @@ Turns a light on when your ski resort reports enough new snow.
 A small Rust program on Cloudflare Workers reads the resort's snow report every 30 minutes, from
 4 AM to 5 PM Mountain Time, and switches a TP-Link Kasa plug.
 
-**Status:** early. It reads the snow report at Brundage Mountain. The light comes next.
+**Status:** early. It tracks Brundage Mountain, where the light turns on when there is enough new snow
+since 4:30 PM. It is not deployed yet.
 
 ## Develop
 
@@ -18,6 +19,7 @@ scripts/check.sh   # run every check
 
 [`CLAUDE.md`](CLAUDE.md) explains how to work here, for people and for Claude.
 [`docs/architecture.md`](docs/architecture.md) explains how it fits together.
+[`docs/setup.md`](docs/setup.md) explains how to connect the light and set the threshold.
 To add a resort, ask Claude to onboard it and give it the snow report link.
 
 ## License

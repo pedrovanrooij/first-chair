@@ -1,6 +1,6 @@
 # 5. One reader per resort, and reports that expire at the daily reset
 
-**Status:** Accepted, 2026-12-24
+**Status:** Accepted, 2026-12-24. The daily reset was removed by [ADR 0007](0007-only-the-number-on-the-page-counts.md).
 
 ## Context
 

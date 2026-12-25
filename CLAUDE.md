@@ -33,11 +33,12 @@ CI do, so never skip them with `--no-verify`.
 - Decisions belong in `crates/core`, which has no network, clock or Cloudflare access.
 - Return errors instead of panicking. The linter rejects `unwrap`, `expect` and `panic!` outside tests.
 - Do not weaken, skip or delete a test or lint to make a check pass.
-- If a reading is missing, unreadable or stale, leave the light as it is.
+- If a reading is missing or unreadable, leave the light as it is.
 
 ## Where to look
 
 - `docs/architecture.md`: the parts and what may depend on what. Tests enforce it.
+- `docs/setup.md`: the secrets and thresholds, and what to do when the TP-Link token stops working.
 - `docs/adr/`: why things are the way they are. Add an ADR for each major decision.
 - `.claude/skills/onboard-resort/`: how to add a ski resort.
 - `.claude/skills/`: Cloudflare's own guidance. This project uses Wrangler, not `cf` (ADR 0002).

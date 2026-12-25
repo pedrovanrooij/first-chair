@@ -3,7 +3,7 @@
 use jiff::{Timestamp, civil::Time, tz::TimeZone};
 
 /// Mountain Time, including daylight saving changes.
-pub(crate) static MOUNTAIN: TimeZone = jiff::tz::get!("America/Denver");
+static MOUNTAIN: TimeZone = jiff::tz::get!("America/Denver");
 
 const FIRST_CHECK: Time = jiff::civil::time(4, 0, 0, 0);
 const LAST_CHECK: Time = jiff::civil::time(17, 0, 0, 0);

@@ -3,7 +3,7 @@
 First Chair is one Cloudflare Worker with no public address. A schedule wakes it every 30 minutes.
 It reads snow reports, decides whether each light should be on, and tells TP-Link.
 
-**Status:** each check reads the snow reports and logs what it found. The light comes next.
+**Status:** the whole program works against a stand-in for TP-Link. It is not deployed yet.
 
 ## Crates
 
@@ -30,7 +30,7 @@ both files updated, and an ADR.
 - **Decisions are pure.** `core` gets the time and readings as arguments, so tests need no network.
 - **Only `worker` touches Cloudflare.** `resorts` and `tplink` build requests and parse responses.
   `worker` sends them. Their tests use saved responses.
-- **Failing means doing nothing.** A bad or old reading leaves the light as it is and logs an error.
+- **Failing means doing nothing.** A missing or unreadable report leaves the light as it is and logs an error.
 
 ## Schedule
 
@@ -40,8 +40,21 @@ schedules use UTC, so `wrangler.jsonc` covers the hours needed in both summer an
 
 ## Readings
 
-`resorts` turns each page into a `Reading`: inches of new snow and when the resort updated it. A reading
-counts only if it is newer than the resort's daily reset (ADR 0005).
+`resorts` turns each page into a `Reading`: inches of new snow and when the resort updated it. The number
+counts for as long as the page shows it (ADR 0007).
+
+## The light
+
+Each resort has one light, which is on from the resort's threshold up. The threshold is a variable in
+Cloudflare. Every check:
+
+1. `core::light` picks the wanted state. Without a reading or a threshold there is none, so the
+   light stays as it is.
+2. The worker asks TP-Link whether the light is on, even when no state is wanted. That is how an invalid
+   token gets noticed.
+3. It sends a command only if the light is wrong.
+
+ADRs 0006 and 0007 have the reasons. `docs/setup.md` covers the secrets and thresholds.
 
 ## Log events
 
@@ -49,10 +62,19 @@ Every line is JSON with an `event`. Errors go to the error log, so Cloudflare ca
 
 | Event | Error | Meaning |
 | --- | --- | --- |
-| `snow_report` | | A current reading |
-| `snow_report_not_updated_yet` | | The page still shows the period before the reset |
+| `snow_report` | | What the report says |
 | `snow_report_unavailable` | Yes | The site did not answer, or answered with an error |
 | `snow_report_unreadable` | Yes | The page changed, or shows something unexpected |
+| `light_switched` | | We turned the light on or off |
+| `light_unchanged` | | The light was already right, or there was no reading or threshold |
+| `tplink_token_invalid` | Yes | The access token must be replaced (`docs/setup.md`) |
+| `secret_missing` | Yes | A Cloudflare secret is not set |
+| `threshold_missing` | Yes | A resort's threshold is not set in Cloudflare |
+| `threshold_invalid` | Yes | A threshold is not a number of inches above zero, up to 72 |
+| `light_offline` | Yes | TP-Link can't reach the plug |
+| `tplink_unavailable` | Yes | TP-Link did not answer, or answered with an HTTP error |
+| `tplink_rejected` | Yes | TP-Link or the plug refused, with this code |
+| `tplink_unreadable` | Yes | TP-Link's answer is not in the format we know |
 | `outside_window` | | The run was outside 4 AM to 5 PM |
 | `invalid_scheduled_time` | Yes | Cloudflare sent an impossible time |
 
