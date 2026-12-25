@@ -19,7 +19,7 @@ scripts/check.sh   # run every check
 
 [`CLAUDE.md`](CLAUDE.md) explains how to work here, for people and for Claude.
 [`docs/architecture.md`](docs/architecture.md) explains how it fits together.
-[`docs/setup.md`](docs/setup.md) explains how to connect the light and set the threshold.
+[`docs/setup.md`](docs/setup.md) explains how to deploy it, connect the light and set the threshold.
 To add a resort, ask Claude to onboard it and give it the snow report link.
 
 ## License

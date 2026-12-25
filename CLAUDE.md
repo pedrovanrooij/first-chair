@@ -38,7 +38,7 @@ CI do, so never skip them with `--no-verify`.
 ## Where to look
 
 - `docs/architecture.md`: the parts and what may depend on what. Tests enforce it.
-- `docs/setup.md`: the secrets and thresholds, and what to do when the TP-Link token stops working.
+- `docs/setup.md`: deployment, secrets and thresholds, and what to do when the TP-Link token stops working.
 - `docs/adr/`: why things are the way they are. Add an ADR for each major decision.
 - `.claude/skills/onboard-resort/`: how to add a ski resort.
 - `.claude/skills/`: Cloudflare's own guidance. This project uses Wrangler, not `cf` (ADR 0002).

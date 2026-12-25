@@ -3,7 +3,7 @@
 First Chair is one Cloudflare Worker with no public address. A schedule wakes it every 30 minutes.
 It reads snow reports, decides whether each light should be on, and tells TP-Link.
 
-**Status:** the whole program works against a stand-in for TP-Link. It is not deployed yet.
+**Status:** the whole program works against a stand-in for TP-Link. The first deployment comes next.
 
 ## Crates
 
@@ -80,7 +80,7 @@ Every line is JSON with an `event`. Errors go to the error log, so Cloudflare ca
 
 ## Checks
 
-`scripts/check.sh` is the single definition of "good". It covers formatting, secrets, shell scripts,
+`scripts/check.sh` is the single definition of "good". It covers formatting, secrets, scripts, workflows,
 lints, unit tests, the crate rules above, the Cloudflare build, end-to-end tests and mutation
 testing, which makes small breaks in the code and confirms that a test notices.
 
@@ -90,3 +90,4 @@ testing, which makes small breaks in the code and confirms that a test notices.
 | Commit | `check.sh --commit`: formatting and secrets |
 | Push | `check.sh --fast`, and pushes to `main` are refused |
 | Pull request | `check.sh` on GitHub |
+| Merge to `main` | `check.sh` on GitHub, then the deployment to Cloudflare (ADR 0008) |
