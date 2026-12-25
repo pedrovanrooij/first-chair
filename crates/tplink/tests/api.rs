@@ -72,8 +72,11 @@ fn confirms_a_switch() {
 #[test]
 fn recognizes_an_invalid_token_by_code_or_by_message() {
     for (code, message) in [
+        // TP-Link's real answers to made-up tokens, on 2026-12-25.
         (-20651, "Token expired"),
+        (-20652, "Token incorrect"),
         (-20651, ""),
+        (-20652, ""),
         (-1, "Invalid Token"),
         (-1, "token is wrong"),
     ] {
