@@ -52,6 +52,7 @@ if [ "$mode" != --commit ]; then
   step "GitHub workflows" .venv/bin/actionlint
   step "linter" cargo clippy --workspace --all-targets --locked -- -D warnings
   step "unit and architecture tests" cargo test --workspace --locked --quiet
+  step "log check tests" npm run --silent test:tools
   step "Cloudflare build" npx --no-install wrangler deploy --dry-run
   step "end-to-end tests" npm run --silent e2e
 fi

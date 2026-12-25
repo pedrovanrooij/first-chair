@@ -21,6 +21,7 @@ If a mistake gets past the checks, add a check that would have caught it.
 | `scripts/check.sh` | Every check, as CI runs them |
 | `scripts/check.sh --fast` | Everything except mutation testing. The pre-push hook runs it |
 | `cargo test -p first-chair-core` | One crate's tests while you work |
+| `npm run logs` | Problems in the production logs. It needs access, so use the `check-logs` skill |
 | `npm run e2e` | The real Worker in Cloudflare's local runtime |
 
 Claude Code hooks in `.claude/settings.json` do not run in Claude project threads. The git hooks and
@@ -41,4 +42,5 @@ CI do, so never skip them with `--no-verify`.
 - `docs/setup.md`: deployment, secrets and thresholds, and what to do when the TP-Link token stops working.
 - `docs/adr/`: why things are the way they are. Add an ADR for each major decision.
 - `.claude/skills/onboard-resort/`: how to add a ski resort.
+- `.claude/skills/check-logs/`: how to investigate problems in production.
 - `.claude/skills/`: Cloudflare's own guidance. This project uses Wrangler, not `cf` (ADR 0002).

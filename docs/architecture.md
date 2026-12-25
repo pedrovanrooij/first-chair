@@ -59,6 +59,8 @@ ADRs 0006 and 0007 have the reasons. `docs/setup.md` covers the secrets and thre
 ## Log events
 
 Every line is JSON with an `event`. Errors go to the error log, so Cloudflare can alert on them.
+`tools/logs.js` looks for problems twice a day from GitHub (ADR 0009). A new event that isn't a problem must
+be added to its `HEALTHY` list.
 
 | Event | Error | Meaning |
 | --- | --- | --- |

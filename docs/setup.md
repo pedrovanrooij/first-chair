@@ -50,6 +50,17 @@ In the Cloudflare dashboard, open the **Issues** page, then **Automations**, and
 Choose the occurrence threshold `1` and where to send the message. Add a second one for issues that come
 back after a period without errors. Otherwise, the same problem is not announced again.
 
+## 5. Check the logs automatically
+
+The "Check the logs" workflow looks for problems twice a day. It needs its own token, which can only read:
+
+1. In Cloudflare, go to **Manage Account**, then **Account API Tokens**, and create a token.
+2. Set its scope to **Specified Workers**, select `first-chair`, and choose the role **Metadata Read-Only**.
+3. Add it to the GitHub repository's Actions secrets as `CLOUDFLARE_LOGS_TOKEN`.
+
+To run it now, open **Actions** on GitHub, then **Check the logs**, then **Run workflow**. The run fails if
+it finds a problem, and lists what it found.
+
 ## When the token stops working
 
 The log shows `tplink_token_invalid` at every check, and the light stays as it is.
