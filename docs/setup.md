@@ -50,31 +50,20 @@ In the Cloudflare dashboard, open the **Issues** page, then **Automations**, and
 Choose the occurrence threshold `1` and where to send the message. Add a second one for issues that come
 back after a period without errors. Otherwise, the same problem is not announced again.
 
-## 5. Check the logs automatically
+## 5. Let Claude open the logs
 
-The "Check the logs" workflow looks for problems twice a day. It needs its own token, which can only read:
+This lets Claude read every log line of this Worker while it troubleshoots, and nothing else in Cloudflare.
 
 1. In Cloudflare, go to **Manage Account**, then **Account API Tokens**, and create a token.
 2. Set its scope to **Specified Workers**, select `first-chair`, and choose the role **Metadata Read-Only**.
-3. Add it to the GitHub repository's Actions secrets as `CLOUDFLARE_LOGS_TOKEN`.
-
-To run it now, open **Actions** on GitHub, then **Check the logs**, then **Run workflow**. The run fails if
-it finds a problem, and lists what it found.
-
-### Let Claude open the logs
-
-This lets Claude read every log line of this Worker while it troubleshoots, with the same kind of token.
-
-1. In Cloudflare, create a second token with the same scope and role, so that you can remove either one
-   without affecting the other.
-2. In Claude, open the settings of the cloud environment that this project uses. Under **Network secrets**,
+3. In Claude, open the settings of the cloud environment that this project uses. Under **Network secrets**,
    save the token for the host `api.cloudflare.com`, so that the header reads
    `Authorization: Bearer <token>`. Claude can use it, but can't see it.
-3. In the same settings, allow the domain `api.cloudflare.com`, and add your account ID as the environment
-   variable `CLOUDFLARE_ACCOUNT_ID`.
-4. Start a new session.
+4. In the same settings, allow the domain `api.cloudflare.com`, and add your account ID as the environment
+   variable `CLOUDFLARE_ACCOUNT_ID`. The variable needs a new session.
 
-On your own computer, set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_LOGS_TOKEN` instead.
+Then ask Claude to check the logs. On your own computer, set `CLOUDFLARE_ACCOUNT_ID` and
+`CLOUDFLARE_LOGS_TOKEN` instead, and run `npm run logs`.
 
 ## When the token stops working
 

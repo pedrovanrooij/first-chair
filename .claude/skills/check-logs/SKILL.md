@@ -1,14 +1,14 @@
 ---
 name: check-logs
-description: Read First Chair's production logs and find out what went wrong. Use when asked to check the logs, when the light is wrong or did not change, or when the "Check the logs" workflow fails.
+description: Read First Chair's production logs and find out what went wrong. Use when asked to check the logs, or when the light is wrong or did not change.
 ---
 
 # Check the logs
 
 `tools/logs.js` reads the logs from Cloudflare and lists every problem: errors, checks that did not run,
-and checks that stopped before reaching the light. The "Check the logs" workflow runs it twice a day on
-GitHub. You can also run it yourself. Both use read-only tokens for this Worker only. That is enough for
-troubleshooting, so don't ask for more access to Cloudflare.
+and checks that stopped before reaching the light. It uses a read-only token for this Worker only, which the
+cloud environment adds to each request. That is enough for troubleshooting, so don't ask for more access to
+Cloudflare.
 
 1. **Open the logs.** Start with the summary, and use `--all` when you need everything, including
    Cloudflare's own records, such as processing time and crashes:
@@ -19,18 +19,9 @@ troubleshooting, so don't ask for more access to Cloudflare.
    ```
 
    If the account ID is missing, or Cloudflare refuses or can't be reached, this session doesn't have access yet. Tell the
-   person about "Let Claude open the logs" in `docs/setup.md`, and carry on with step 2.
-2. **Or read the latest run on GitHub.** Put the repository's `<owner>/<repo>` in these commands:
-
-   ```sh
-   gh api repos/<owner>/<repo>/actions/workflows/logs.yml/runs --jq '.workflow_runs[0] | {id, conclusion, created_at}'
-   gh api repos/<owner>/<repo>/actions/runs/<run id>/jobs --jq '.jobs[0].id'
-   gh api repos/<owner>/<repo>/actions/jobs/<job id>/logs
-   ```
-
-   For newer logs, ask the person to open **Actions**, **Check the logs**, **Run workflow** on GitHub, and
-   choose how many hours to look back. Cloudflare keeps logs for up to 7 days.
-3. **Find the cause.** `docs/architecture.md` explains every event. Compare times in Mountain Time.
+   person which part of "Let Claude open the logs" in `docs/setup.md` is missing. Cloudflare keeps logs for
+   up to 7 days.
+2. **Find the cause.** `docs/architecture.md` explains every event. Compare times in Mountain Time.
 
    | Problem | What to do |
    | --- | --- |
@@ -43,7 +34,7 @@ troubleshooting, so don't ask for more access to Cloudflare.
    | Checks did not run | Look at the latest deployment and Cloudflare's status page |
    | Checks stopped before reaching the light, `uncaught_error` | Probably the 10 ms CPU limit or a crash. Reproduce it with a test |
 
-4. **Report** what happened, when, whether the light was wrong, and what you checked. A log line is
+3. **Report** what happened, when, whether the light was wrong, and what you checked. A log line is
    evidence. A guess is not, so say which one you have.
-5. **Fix code through a pull request**, starting with a failing test. Never put log lines with a token or
+4. **Fix code through a pull request**, starting with a failing test. Never put log lines with a token or
    `deviceId` anywhere. If you ever see one, tell the person to replace it, and fix the leak first.
