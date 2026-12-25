@@ -15,8 +15,6 @@ pub struct Resort {
     pub id: &'static str,
     /// Where the snow report is.
     pub report_url: &'static str,
-    /// The light is on from this many inches of new snow.
-    pub light_on_from: f64,
     /// Reads the text of the report.
     pub read: fn(&str) -> Result<Reading, ReadError>,
 }

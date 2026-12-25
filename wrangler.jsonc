@@ -16,6 +16,9 @@
   "secrets": {
     "required": ["TPLINK_TOKEN", "TPLINK_DEVICE_ID_BRUNDAGE"]
   },
+  // Thresholds are variables in Cloudflare, so deploying must not remove them. Don't add them here:
+  // a value here would replace the one in Cloudflare.
+  "keep_vars": true,
   "observability": {
     "enabled": true,
     // Groups errors, such as tplink_token_invalid, so that Cloudflare can send alerts.

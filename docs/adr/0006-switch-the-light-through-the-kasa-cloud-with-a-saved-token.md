@@ -11,8 +11,10 @@ is unofficial: TP-Link doesn't document it, its error codes or how long a token 
 
 - A person logs in and saves the access token as a Cloudflare secret. The program never has the
   TP-Link password, and does not renew the token.
-- Each resort has its own light and its own threshold. The threshold is in the resort's module. The
-  light's `deviceId` is a secret, because the repository is public.
+- Each resort has its own light and its own threshold. The threshold is a variable in Cloudflare, so
+  changing it needs no pull request. There is no default: without a valid threshold, the program logs an
+  error and leaves the light as it is. The light's `deviceId` is a secret, because the repository is
+  public.
 - Every check reads the light, even without a snow reading. An invalid token is then noticed within
   30 minutes, and not on the next powder day.
 - An invalid token has its own error, `tplink_token_invalid`. TP-Link answered made-up tokens with -20651

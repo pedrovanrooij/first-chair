@@ -45,14 +45,16 @@ counts for as long as the page shows it (ADR 0007).
 
 ## The light
 
-Each resort has one light, which is on from the resort's threshold up (`light_on_from`). Every check:
+Each resort has one light, which is on from the resort's threshold up. The threshold is a variable in
+Cloudflare. Every check:
 
-1. `core::light` picks the wanted state. Without a reading there is none, so the light stays as it is.
+1. `core::light` picks the wanted state. Without a reading or a threshold there is none, so the
+   light stays as it is.
 2. The worker asks TP-Link whether the light is on, even when no state is wanted. That is how an invalid
    token gets noticed.
 3. It sends a command only if the light is wrong.
 
-ADRs 0006 and 0007 have the reasons. `docs/setup.md` covers the secrets.
+ADRs 0006 and 0007 have the reasons. `docs/setup.md` covers the secrets and thresholds.
 
 ## Log events
 
@@ -64,9 +66,11 @@ Every line is JSON with an `event`. Errors go to the error log, so Cloudflare ca
 | `snow_report_unavailable` | Yes | The site did not answer, or answered with an error |
 | `snow_report_unreadable` | Yes | The page changed, or shows something unexpected |
 | `light_switched` | | We turned the light on or off |
-| `light_unchanged` | | The light was already right, or there was no reading |
+| `light_unchanged` | | The light was already right, or there was no reading or threshold |
 | `tplink_token_invalid` | Yes | The access token must be replaced (`docs/setup.md`) |
 | `secret_missing` | Yes | A Cloudflare secret is not set |
+| `threshold_missing` | Yes | A resort's threshold is not set in Cloudflare |
+| `threshold_invalid` | Yes | A threshold is not a number of inches above zero, up to 72 |
 | `light_offline` | Yes | TP-Link can't reach the plug |
 | `tplink_unavailable` | Yes | TP-Link did not answer, or answered with an HTTP error |
 | `tplink_rejected` | Yes | TP-Link or the plug refused, with this code |

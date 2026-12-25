@@ -8,11 +8,17 @@ pub mod check;
 pub mod light;
 
 use check::{Entry, describe, start};
-use first_chair_core::light::{Light, change, wanted};
+use first_chair_core::{
+    light::{Light, change, wanted},
+    reading::Inches,
+};
 use first_chair_resorts::{RESORTS, Resort};
 use first_chair_tplink::{ENDPOINT, parse_state, parse_switched, state_request, switch_request};
 use futures_util::future::{Either, select};
-use light::{Failure, TOKEN_SECRET, device_id_secret, failed, secret, switched, unchanged};
+use light::{
+    Failure, TOKEN_SECRET, device_id_secret, failed, secret, switched, threshold,
+    threshold_variable, unchanged,
+};
 use std::{pin::pin, time::Duration};
 use worker::{
     Delay, Env, Fetch, Method, Request, RequestInit, ScheduleContext, ScheduledEvent, Url,
@@ -33,11 +39,20 @@ async fn scheduled(event: ScheduledEvent, env: Env, _ctx: ScheduleContext) {
         let page = fetch(resort.report_url, RequestInit::new(), &env).await;
         let (entry, new_snow) = describe(resort, page.as_deref().map_err(String::as_str));
         log(&entry);
-        let wanted = wanted(new_snow, resort.light_on_from);
+        let threshold = read_threshold(resort, &env)
+            .inspect_err(|failure| log(&failed(resort.id, failure)))
+            .ok();
+        let wanted = wanted(new_snow, threshold);
         log(&update_light(resort, wanted, &env)
             .await
             .unwrap_or_else(|failure| failed(resort.id, &failure)));
     }
+}
+
+fn read_threshold(resort: &Resort, env: &Env) -> Result<Inches, Failure> {
+    let name = threshold_variable(resort.id);
+    let value = env.var(&name).ok().map(|value| value.to_string());
+    threshold(&name, value)
 }
 
 fn log(entry: &Entry) {

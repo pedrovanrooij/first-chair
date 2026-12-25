@@ -23,6 +23,18 @@ npx wrangler secret put TPLINK_DEVICE_ID_BRUNDAGE
 
 `wrangler deploy` refuses to deploy until every secret is set.
 
+## Threshold
+
+`SNOW_THRESHOLD_INCHES_BRUNDAGE` is how many inches of new snow turn the light on, such as `3` or `4.5`.
+It isn't secret. Set or change it in the Cloudflare dashboard:
+
+1. Open **Workers & Pages**, then **first-chair**, then **Settings**.
+2. Under **Variables and Secrets**, add the variable with the type **Text**, or edit it.
+3. Select **Deploy**. The next check uses the new value.
+
+Later deployments keep it. Until it is set, the log shows `threshold_missing` at every check and the
+light stays as it is.
+
 ## When the token stops working
 
 The log shows `tplink_token_invalid` at every check, and the light stays as it is.

@@ -13,15 +13,13 @@ pub enum Light {
 
 /// Decides what the light should be: on from `threshold` inches of new snow up.
 ///
-/// Without a reading, returns `None`: leave the light as it is.
+/// Without a reading or a threshold, returns `None`: leave the light as it is.
 #[must_use]
-pub fn wanted(new_snow: Option<Inches>, threshold: f64) -> Option<Light> {
-    new_snow.map(|snow| {
-        if snow.get() >= threshold {
-            Light::On
-        } else {
-            Light::Off
-        }
+pub fn wanted(new_snow: Option<Inches>, threshold: Option<Inches>) -> Option<Light> {
+    Some(if new_snow? >= threshold? {
+        Light::On
+    } else {
+        Light::Off
     })
 }
 

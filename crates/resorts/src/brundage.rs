@@ -10,7 +10,6 @@ use jiff::{Timestamp, civil::DateTime, tz};
 pub(crate) const RESORT: Resort = Resort {
     id: "brundage",
     report_url: "https://brundage.com/on-the-mountain/snow-report/",
-    light_on_from: 3.0,
     read,
 };
 
