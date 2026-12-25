@@ -38,11 +38,15 @@ files() { git ls-files -z --cached --others --exclude-standard "$@" |
 secrets() { files ':!:*.lock' ':!:package-lock.json' |
   xargs -0 .venv/bin/detect-secrets-hook --baseline .secrets.baseline; }
 
+# detect-secrets ignores values named "id". TP-Link device IDs are 40 uppercase hex digits.
+device_ids() { ! files | xargs -0 grep -nIE '\b[0-9A-F]{40}\b'; }
+
 shell_scripts() { files 'scripts/*' '.githooks/*' '.claude/hooks/*' |
   xargs -0 .venv/bin/shellcheck; }
 
 step "formatting" cargo fmt --all --check
 step "secrets" secrets
+step "TP-Link device IDs" device_ids
 if [ "$mode" != --commit ]; then
   step "shell scripts" shell_scripts
   step "linter" cargo clippy --workspace --all-targets --locked -- -D warnings
