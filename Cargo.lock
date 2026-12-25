@@ -79,6 +79,7 @@ name = "first-chair-resorts"
 version = "0.1.0"
 dependencies = [
  "first-chair-core",
+ "jiff",
 ]
 
 [[package]]

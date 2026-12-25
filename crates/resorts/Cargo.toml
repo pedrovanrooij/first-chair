@@ -12,3 +12,4 @@ workspace = true
 
 [dependencies]
 first-chair-core.workspace = true
+jiff.workspace = true

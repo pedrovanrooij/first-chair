@@ -1,6 +1,6 @@
 //! What a snow report says, in the form every resort shares.
 
-use jiff::{SignedDuration, Timestamp};
+use jiff::{SignedDuration, Timestamp, civil::Time};
 
 /// More new snow than this means we misread the page.
 const MOST_BELIEVABLE: f64 = 72.0;
@@ -38,10 +38,13 @@ pub struct Reading {
 }
 
 impl Reading {
-    /// Returns whether the report is recent enough to act on at `now`.
+    /// Returns whether the report describes the period that `now` is in.
+    ///
+    /// Resorts count new snow from a fixed time each day. A report from before the latest
+    /// `resets_at` (Mountain Time) is about an earlier period, so its number no longer applies.
     #[must_use]
-    pub fn is_fresh(&self, now: Timestamp, max_age: SignedDuration) -> bool {
-        let age = now.duration_since(self.reported_at);
-        (-CLOCK_DRIFT..=max_age).contains(&age)
+    pub fn is_current(&self, _now: Timestamp, _resets_at: Time) -> bool {
+        let _ = CLOCK_DRIFT;
+        false
     }
 }

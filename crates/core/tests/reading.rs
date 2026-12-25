@@ -3,16 +3,14 @@
 #![allow(clippy::unwrap_used)]
 
 use first_chair_core::reading::{Inches, Reading};
-use jiff::{SignedDuration, Timestamp};
+use jiff::{Timestamp, civil::time};
 
-const MAX_AGE: SignedDuration = SignedDuration::from_hours(18);
-
-fn is_fresh(reported_at: &str, now: &str) -> bool {
+fn is_current(reported_at: &str, now: &str) -> bool {
     let reading = Reading {
         new_snow: Inches::new(3.0).unwrap(),
         reported_at: reported_at.parse().unwrap(),
     };
-    reading.is_fresh(now.parse::<Timestamp>().unwrap(), MAX_AGE)
+    reading.is_current(now.parse::<Timestamp>().unwrap(), time(16, 30, 0, 0))
 }
 
 #[test]
@@ -31,14 +29,42 @@ fn impossible_amounts_are_rejected() {
 }
 
 #[test]
-fn a_report_is_fresh_up_to_its_maximum_age() {
-    assert!(is_fresh("2026-12-24T12:00:00Z", "2026-12-24T12:00:00Z"));
-    assert!(is_fresh("2026-12-24T12:00:00Z", "2026-12-25T06:00:00Z"));
-    assert!(!is_fresh("2026-12-24T12:00:00Z", "2026-12-25T06:00:01Z"));
+fn a_morning_report_applies_until_the_count_resets() {
+    let morning = "2026-12-25T05:45:00-07:00";
+    assert!(is_current(morning, "2026-12-25T06:00:00-07:00"));
+    assert!(is_current(morning, "2026-12-25T16:29:59-07:00"));
+    assert!(!is_current(morning, "2026-12-25T16:30:00-07:00"));
+}
+
+#[test]
+fn yesterdays_report_does_not_apply_this_morning() {
+    // At 4 AM the page still shows yesterday's number, until staff update it.
+    assert!(!is_current(
+        "2026-12-24T12:32:00-07:00",
+        "2026-12-25T04:00:00-07:00"
+    ));
+    assert!(is_current(
+        "2026-12-24T16:30:00-07:00",
+        "2026-12-25T04:00:00-07:00"
+    ));
+}
+
+#[test]
+fn the_reset_follows_local_time_when_the_clocks_change() {
+    // Clocks went forward at 2 AM on March 14, so 4:30 PM the day before was at UTC-7.
+    assert!(is_current(
+        "2027-03-13T16:30:00-07:00",
+        "2027-03-14T06:00:00-06:00"
+    ));
+    assert!(!is_current(
+        "2027-03-13T16:29:00-07:00",
+        "2027-03-14T06:00:00-06:00"
+    ));
 }
 
 #[test]
 fn a_report_from_the_future_is_not_trusted_beyond_clock_drift() {
-    assert!(is_fresh("2026-12-24T12:05:00Z", "2026-12-24T12:00:00Z"));
-    assert!(!is_fresh("2026-12-24T12:05:01Z", "2026-12-24T12:00:00Z"));
+    let now = "2026-12-24T06:00:00-07:00";
+    assert!(is_current("2026-12-24T06:05:00-07:00", now));
+    assert!(!is_current("2026-12-24T06:05:01-07:00", now));
 }
