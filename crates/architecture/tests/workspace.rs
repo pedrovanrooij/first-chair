@@ -1,5 +1,7 @@
 //! This workspace follows the rules.
 
+#![allow(clippy::unwrap_used)]
+
 use first_chair_architecture::{graph_from_metadata, violations};
 use std::process::Command;
 

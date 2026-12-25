@@ -1,5 +1,7 @@
 //! The daily window: 4:00 AM to 5:00 PM Mountain Time, both ends included.
 
+#![allow(clippy::unwrap_used)]
+
 use first_chair_core::schedule::is_check_time;
 use jiff::{Timestamp, ToSpan};
 

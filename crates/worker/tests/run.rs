@@ -1,5 +1,7 @@
 //! What a scheduled run reports.
 
+#![allow(clippy::unwrap_used)]
+
 use first_chair_worker::run;
 use jiff::Timestamp;
 

@@ -1,5 +1,7 @@
 //! The rules catch each kind of bad dependency.
 
+#![allow(clippy::unwrap_used)]
+
 use first_chair_architecture::{Graph, violations};
 
 fn graph(extra: &[(&str, &str)]) -> Graph {

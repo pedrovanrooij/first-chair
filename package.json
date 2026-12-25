@@ -1,0 +1,14 @@
+{
+  "name": "first-chair",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "e2e": "node --test --test-reporter=spec e2e/*.test.js"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
+}
