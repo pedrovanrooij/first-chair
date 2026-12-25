@@ -1,5 +1,6 @@
 //! Rules every resort follows.
 
+use first_chair_core::reading::Inches;
 use first_chair_resorts::{RESORTS, ReadError};
 use std::collections::HashSet;
 
@@ -18,7 +19,18 @@ fn every_resort_is_set_up_properly() {
             resort.id
         );
         assert!(resort.report_url.starts_with("https://"), "{}", resort.id);
+        assert!(
+            resort.light_on_from > 0.0 && Inches::new(resort.light_on_from).is_some(),
+            "{}",
+            resort.id
+        );
     }
+}
+
+#[test]
+fn thresholds_are_the_ones_we_chose() {
+    let chosen: Vec<_> = RESORTS.iter().map(|r| (r.id, r.light_on_from)).collect();
+    assert_eq!(chosen, [("brundage", 3.0)]);
 }
 
 #[test]
