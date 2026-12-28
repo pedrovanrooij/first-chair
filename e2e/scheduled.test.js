@@ -191,13 +191,19 @@ test("turns the light off when there is less snow than the variable in Cloudflar
   assert.deepEqual(commands, [0]);
 });
 
-test("follows the number on the page at every check, even one from the day before", async () => {
+test("ignores the day before's snow until the resort updates its report", async () => {
   respond = snowy;
   await fireAt("2026-12-24T17:00:00-07:00", /"event":"light_switched","light":"on"/);
-  // The page still shows the same report the next morning. Correct a light that is wrong.
-  light = 0;
-  await fireAt("2026-12-25T04:00:00-07:00", /"event":"light_switched","light":"on"/);
-  assert.deepEqual(commands, [1, 1]);
+  await fireAt("2026-12-24T18:00:00-07:00", /"event":"light_switched","light":"off"/);
+  // The page still shows the same report the next morning.
+  await fireAt("2026-12-25T04:00:00-07:00", /"event":"light_unchanged","light":"off"/);
+  respond = (request, response) => {
+    const end = response.end.bind(response);
+    response.end = (body) => end(body.replace("(Last Updated 12/24/26", "(Last Updated 12/25/26"));
+    snowy(request, response);
+  };
+  await fireAt("2026-12-25T13:00:00-07:00", /"event":"light_switched","light":"on"/);
+  assert.deepEqual(commands, [1, 0, 1]);
 });
 
 test("turns the light off at 6 PM, whatever the snow, without visiting the site", async () => {

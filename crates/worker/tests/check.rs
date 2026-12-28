@@ -35,9 +35,9 @@ fn entry(is_error: bool, details: serde_json::Value) -> Entry {
 #[test]
 fn runs_start_only_at_their_times() {
     let four = at("2026-12-24T04:00:00-07:00");
-    assert_eq!(start(four.as_millisecond()), Ok(Run::CheckSnow));
+    assert_eq!(start(four.as_millisecond()), Ok((four, Run::CheckSnow)));
     let six = at("2026-12-24T18:00:00-07:00");
-    assert_eq!(start(six.as_millisecond()), Ok(Run::SwitchOff));
+    assert_eq!(start(six.as_millisecond()), Ok((six, Run::SwitchOff)));
     assert_eq!(
         start(at("2026-12-24T03:30:00-07:00").as_millisecond()),
         Err(entry(false, json!({"event": "outside_window"})))
@@ -66,7 +66,10 @@ fn a_report_is_logged_with_its_numbers() {
                     "reported_at": "2026-12-24T12:45:00Z",
                 })
             ),
-            Inches::new(3.5)
+            Some(Reading {
+                new_snow: Inches::new(3.5).unwrap(),
+                reported_at: at("2026-12-24T05:45:00-07:00"),
+            })
         )
     );
 }
