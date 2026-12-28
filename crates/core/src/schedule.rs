@@ -37,3 +37,10 @@ pub fn run_at(at: Timestamp) -> Option<Run> {
         None
     }
 }
+
+/// Returns whether `a` and `b` fall on the same day in Mountain Time.
+#[must_use]
+pub fn is_same_day(a: Timestamp, b: Timestamp) -> bool {
+    let day = |at: Timestamp| at.to_zoned_datetime(MOUNTAIN.clone()).date();
+    day(a) == day(b)
+}

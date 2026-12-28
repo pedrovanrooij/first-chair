@@ -16,6 +16,7 @@ use first_chair_core::{
 use first_chair_resorts::{RESORTS, Resort};
 use first_chair_tplink::{ENDPOINT, parse_state, parse_switched, state_request, switch_request};
 use futures_util::future::{Either, select};
+use jiff::Timestamp;
 use light::{
     Failure, TOKEN_SECRET, device_id_secret, failed, secret, switched, threshold,
     threshold_variable, unchanged,
@@ -33,13 +34,13 @@ async fn scheduled(event: ScheduledEvent, env: Env, _ctx: ScheduleContext) {
     // Cloudflare sends whole milliseconds as a float; the cast saturates instead of wrapping.
     #[allow(clippy::cast_possible_truncation)]
     let scheduled_ms = event.schedule() as i64;
-    let run = match start(scheduled_ms) {
-        Ok(run) => run,
+    let (now, run) = match start(scheduled_ms) {
+        Ok(started) => started,
         Err(entry) => return log(&entry),
     };
     for resort in RESORTS {
         let wanted = match run {
-            Run::CheckSnow => check_snow(resort, &env).await,
+            Run::CheckSnow => check_snow(resort, now, &env).await,
             Run::SwitchOff => Some(Light::Off),
         };
         log(&update_light(resort, wanted, &env)
@@ -49,14 +50,14 @@ async fn scheduled(event: ScheduledEvent, env: Env, _ctx: ScheduleContext) {
 }
 
 /// Reads the snow report and the threshold, and decides what the light should be.
-async fn check_snow(resort: &Resort, env: &Env) -> Option<Light> {
+async fn check_snow(resort: &Resort, now: Timestamp, env: &Env) -> Option<Light> {
     let page = fetch(resort.report_url, RequestInit::new(), env).await;
-    let (entry, new_snow) = describe(resort, page.as_deref().map_err(String::as_str));
+    let (entry, reading) = describe(resort, page.as_deref().map_err(String::as_str));
     log(&entry);
     let threshold = read_threshold(resort, env)
         .inspect_err(|failure| log(&failed(resort.id, failure)))
         .ok();
-    wanted(new_snow, threshold)
+    wanted(reading, threshold, now)
 }
 
 fn read_threshold(resort: &Resort, env: &Env) -> Result<Inches, Failure> {

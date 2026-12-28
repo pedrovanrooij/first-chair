@@ -36,19 +36,19 @@ both files updated, and an ADR.
 ## Schedule
 
 Snow checks run at 4:00 AM, every 30 minutes, until 5:00 PM Mountain Time: 27 a day. At 6:00 PM, one more run
-turns every light off without reading the snow reports (ADR 0010). Cloudflare's
-schedules use UTC, so `wrangler.jsonc` covers the hours needed in both summer and winter, and
-`core::schedule` skips the extra runs. That keeps the hours right when the clocks change.
+turns every light off without reading the snow reports (ADR 0010). Cloudflare's schedules use UTC, so
+`wrangler.jsonc` covers the hours needed in both summer and winter, and `core::schedule` skips the extra
+runs. That keeps the hours right when the clocks change.
 
 ## Readings
 
 `resorts` turns each page into a `Reading`: inches of new snow and when the resort updated it. The number
-counts for as long as the page shows it (ADR 0007).
+counts only on the day of that update, in Mountain Time (ADR 0010).
 
 ## The light
 
-Each resort has one light, which is on from the resort's threshold up. The threshold is a variable in
-Cloudflare. Every snow check:
+Each resort has one light, which is on from the resort's threshold up, if the report is from today.
+The threshold is a variable in Cloudflare. Every snow check:
 
 1. `core::light` picks the wanted state. Without a reading or a threshold there is none, so the
    light stays as it is.
@@ -58,7 +58,7 @@ Cloudflare. Every snow check:
 
 The 6:00 PM run always wants the light off, and does only steps 2 and 3.
 
-ADRs 0006, 0007 and 0010 have the reasons. `docs/setup.md` covers the secrets and thresholds.
+ADRs 0006 and 0010 have the reasons. `docs/setup.md` covers the secrets and thresholds.
 
 ## Log events
 
