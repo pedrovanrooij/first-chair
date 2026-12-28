@@ -1,6 +1,9 @@
 //! What one scheduled check found, as a line for the log.
 
-use first_chair_core::{reading::Inches, schedule::is_check_time};
+use first_chair_core::{
+    reading::Inches,
+    schedule::{Run, run_at},
+};
 use first_chair_resorts::Resort;
 use jiff::Timestamp;
 use serde_json::{Value, json};
@@ -30,16 +33,15 @@ impl Entry {
     }
 }
 
-/// Decides whether a run scheduled for `scheduled_ms` should check the resorts.
+/// Decides what a run scheduled for `scheduled_ms` should do.
 ///
 /// # Errors
 ///
-/// Returns the line to log when it should not.
-pub fn start(scheduled_ms: i64) -> Result<(), Entry> {
+/// Returns the line to log when it should do nothing.
+pub fn start(scheduled_ms: i64) -> Result<Run, Entry> {
     match Timestamp::from_millisecond(scheduled_ms) {
         Err(_) => Err(Entry::error(json!({"event": "invalid_scheduled_time"}))),
-        Ok(now) if !is_check_time(now) => Err(Entry::info(json!({"event": "outside_window"}))),
-        Ok(_) => Ok(()),
+        Ok(now) => run_at(now).ok_or_else(|| Entry::info(json!({"event": "outside_window"}))),
     }
 }
 

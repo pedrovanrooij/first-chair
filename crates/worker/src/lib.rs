@@ -11,6 +11,7 @@ use check::{Entry, describe, start};
 use first_chair_core::{
     light::{Light, change, wanted},
     reading::Inches,
+    schedule::Run,
 };
 use first_chair_resorts::{RESORTS, Resort};
 use first_chair_tplink::{ENDPOINT, parse_state, parse_switched, state_request, switch_request};
@@ -32,21 +33,30 @@ async fn scheduled(event: ScheduledEvent, env: Env, _ctx: ScheduleContext) {
     // Cloudflare sends whole milliseconds as a float; the cast saturates instead of wrapping.
     #[allow(clippy::cast_possible_truncation)]
     let scheduled_ms = event.schedule() as i64;
-    if let Err(entry) = start(scheduled_ms) {
-        return log(&entry);
-    }
+    let run = match start(scheduled_ms) {
+        Ok(run) => run,
+        Err(entry) => return log(&entry),
+    };
     for resort in RESORTS {
-        let page = fetch(resort.report_url, RequestInit::new(), &env).await;
-        let (entry, new_snow) = describe(resort, page.as_deref().map_err(String::as_str));
-        log(&entry);
-        let threshold = read_threshold(resort, &env)
-            .inspect_err(|failure| log(&failed(resort.id, failure)))
-            .ok();
-        let wanted = wanted(new_snow, threshold);
+        let wanted = match run {
+            Run::CheckSnow => check_snow(resort, &env).await,
+            Run::SwitchOff => Some(Light::Off),
+        };
         log(&update_light(resort, wanted, &env)
             .await
             .unwrap_or_else(|failure| failed(resort.id, &failure)));
     }
+}
+
+/// Reads the snow report and the threshold, and decides what the light should be.
+async fn check_snow(resort: &Resort, env: &Env) -> Option<Light> {
+    let page = fetch(resort.report_url, RequestInit::new(), env).await;
+    let (entry, new_snow) = describe(resort, page.as_deref().map_err(String::as_str));
+    log(&entry);
+    let threshold = read_threshold(resort, env)
+        .inspect_err(|failure| log(&failed(resort.id, failure)))
+        .ok();
+    wanted(new_snow, threshold)
 }
 
 fn read_threshold(resort: &Resort, env: &Env) -> Result<Inches, Failure> {

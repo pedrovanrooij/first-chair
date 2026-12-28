@@ -41,7 +41,7 @@ CI do, so never skip them with `--no-verify`.
 - **Describe only what exists now.** Leave plans, ideas and possible features out of the code, docs, ADRs
   and pull requests. `scripts/check.sh` catches the common phrases, not all of them.
 - Do not weaken, skip or delete a test or lint to make a check pass.
-- If a reading is missing or unreadable, leave the light as it is.
+- If a reading is missing or unreadable, leave the light as it is. Only the 6 PM switch-off ignores readings.
 
 ## Where to look
 

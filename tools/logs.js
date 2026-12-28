@@ -42,13 +42,13 @@ export function parseEvent({ timestamp, source, $metadata }) {
   return { time: timestamp, event: "uncaught_error", message: String(message) };
 }
 
-/** The checks that should have finished: every half hour from 4 AM to 5 PM Mountain Time. */
+/** The runs that should have finished: every half hour from 4 AM to 5 PM Mountain Time, and 6 PM. */
 function expectedChecks(from, now) {
   const checks = [];
   const first = Math.ceil(from / HALF_HOUR) * HALF_HOUR;
   for (let time = first; time <= now - TIME_TO_FINISH; time += HALF_HOUR) {
     const local = clock.format(time);
-    if (local >= "04:00" && local <= "17:00") checks.push(time);
+    if ((local >= "04:00" && local <= "17:00") || local === "18:00") checks.push(time);
   }
   return checks;
 }

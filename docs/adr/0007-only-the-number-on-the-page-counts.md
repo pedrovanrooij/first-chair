@@ -1,6 +1,7 @@
 # 7. Only the number on the page counts
 
-**Status:** Accepted, 2026-12-24. Replaces the daily reset in ADR 0005.
+**Status:** Accepted, 2026-12-24. Replaces the daily reset in ADR 0005. Since
+[ADR 0010](0010-lights-go-off-at-6-pm.md), lights also go off at 6:00 PM.
 
 ## Context
 
