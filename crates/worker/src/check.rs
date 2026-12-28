@@ -1,6 +1,9 @@
 //! What one scheduled check found, as a line for the log.
 
-use first_chair_core::{reading::Inches, schedule::is_check_time};
+use first_chair_core::{
+    reading::Reading,
+    schedule::{Run, run_at},
+};
 use first_chair_resorts::Resort;
 use jiff::Timestamp;
 use serde_json::{Value, json};
@@ -30,24 +33,25 @@ impl Entry {
     }
 }
 
-/// Decides whether a run scheduled for `scheduled_ms` should check the resorts.
+/// Decides what a run scheduled for `scheduled_ms` should do, and returns that time with it.
 ///
 /// # Errors
 ///
-/// Returns the line to log when it should not.
-pub fn start(scheduled_ms: i64) -> Result<(), Entry> {
+/// Returns the line to log when it should do nothing.
+pub fn start(scheduled_ms: i64) -> Result<(Timestamp, Run), Entry> {
     match Timestamp::from_millisecond(scheduled_ms) {
         Err(_) => Err(Entry::error(json!({"event": "invalid_scheduled_time"}))),
-        Ok(now) if !is_check_time(now) => Err(Entry::info(json!({"event": "outside_window"}))),
-        Ok(_) => Ok(()),
+        Ok(now) => run_at(now)
+            .map(|run| (now, run))
+            .ok_or_else(|| Entry::info(json!({"event": "outside_window"}))),
     }
 }
 
 /// Describes the result of fetching `resort`'s report: its text, or why the fetch failed.
 ///
-/// Also returns the new snow, if we could read it.
+/// Also returns the reading, if there is one.
 #[must_use]
-pub fn describe(resort: &Resort, page: Result<&str, &str>) -> (Entry, Option<Inches>) {
+pub fn describe(resort: &Resort, page: Result<&str, &str>) -> (Entry, Option<Reading>) {
     let unusable = |entry| (entry, None);
     let page = match page {
         Ok(page) => page,
@@ -72,7 +76,7 @@ pub fn describe(resort: &Resort, page: Result<&str, &str>) -> (Entry, Option<Inc
                 "new_snow_inches": reading.new_snow.get(),
                 "reported_at": reading.reported_at.to_string(),
             })),
-            Some(reading.new_snow),
+            Some(reading),
         ),
     }
 }

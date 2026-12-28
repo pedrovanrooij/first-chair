@@ -9,9 +9,9 @@
     "command": "cd crates/worker && worker-build --release",
     "watch_dir": ["crates/core/src", "crates/resorts/src", "crates/tplink/src", "crates/worker/src"]
   },
-  // Cron runs in UTC. These hours cover 4 AM to 5 PM Mountain Time in both summer and winter;
+  // Cron runs in UTC. These hours cover 4 AM to 6 PM Mountain Time in both summer and winter;
   // first_chair_core::schedule makes the exact call.
-  "triggers": { "crons": ["*/30 10-23,0 * * *"] },
+  "triggers": { "crons": ["*/30 10-23,0-1 * * *"] },
   // Deploying fails until these are set in Cloudflare. docs/setup.md explains how.
   "secrets": {
     "required": ["TPLINK_TOKEN", "TPLINK_DEVICE_ID_BRUNDAGE"]
