@@ -73,13 +73,15 @@ test("the current check gets time to finish", () => {
   assert.equal(findProblems(HEALTHY, FROM, at("2026-12-25T05:45:00-07:00")).length, 1);
 });
 
-test("no checks are expected at night, in winter or summer", () => {
-  for (const [last, night] of [
-    ["2026-12-25T17:00:00-07:00", "2026-12-26T03:59:00-07:00"],
-    ["2027-07-01T17:00:00-06:00", "2027-07-02T03:59:00-06:00"],
+test("after 5 PM only the 6 PM switch-off is expected, in winter or summer", () => {
+  for (const [last, off, night] of [
+    ["2026-12-25T17:00:00-07:00", "2026-12-25T18:00:00-07:00", "2026-12-26T03:59:00-07:00"],
+    ["2027-07-01T17:00:00-06:00", "2027-07-01T18:00:00-06:00", "2027-07-02T03:59:00-06:00"],
   ]) {
-    assert.deepEqual(findProblems(checks(last), at(last), at(night)), []);
-    assert.equal(findProblems([], at(last), at(night)).length, 1);
+    const switchedOff = { time: at(off) + 1_000, ...LIGHT, event: "light_switched", light: "off" };
+    assert.deepEqual(findProblems([...checks(last), switchedOff], at(last), at(night)), []);
+    assert.match(findProblems(checks(last), at(last), at(night))[0], /^1 check did not run, .*6:00 PM$/);
+    assert.match(findProblems([], at(last), at(night))[0], /^2 checks did not run, /);
   }
 });
 

@@ -8,7 +8,8 @@ from 4 AM to 5 PM Mountain Time, and logs the new snow. It tracks one resort,
 4:30 PM at the base.
 
 **The light.** When the new snow reaches your threshold, it switches on a TP-Link Kasa plug. When the number
-drops below it, it switches the plug off.
+drops below it, it switches the plug off. At 6 PM Mountain Time the plug
+goes off, and stays off until the resort updates its report the next day.
 
 First Chair has been running since December 2026.
 

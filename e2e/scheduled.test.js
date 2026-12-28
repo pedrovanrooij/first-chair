@@ -21,6 +21,10 @@ let light; // Stands in for TP-Link and the plug: 0 is off, 1 is on.
 let commands; // Every on or off command TP-Link received.
 let tpLink;
 
+const { triggers } = JSON.parse(
+  (await readFile("wrangler.jsonc", "utf8")).replace(/^\s*\/\/.*$/gm, ""),
+);
+const [CRON] = triggers.crons;
 const TOKEN = "made-up-token";
 const DEVICE_ID = "made-up-device";
 
@@ -47,7 +51,7 @@ async function waitFor(pattern, from, timeoutMs) {
 async function fireAt(time, expected) {
   const from = output.length;
   const query = new URLSearchParams({
-    cron: "*/30 10-23,0 * * *",
+    cron: CRON,
     time: String(Date.parse(time)),
     format: "json",
   });
@@ -187,13 +191,49 @@ test("turns the light off when there is less snow than the variable in Cloudflar
   assert.deepEqual(commands, [0]);
 });
 
-test("follows the number on the page at every check, even one from the day before", async () => {
+test("ignores the day before's snow until the resort updates its report", async () => {
   respond = snowy;
   await fireAt("2026-12-24T17:00:00-07:00", /"event":"light_switched","light":"on"/);
-  // The page still shows the same report the next morning. Correct a light that is wrong.
-  light = 0;
-  await fireAt("2026-12-25T04:00:00-07:00", /"event":"light_switched","light":"on"/);
-  assert.deepEqual(commands, [1, 1]);
+  await fireAt("2026-12-24T18:00:00-07:00", /"event":"light_switched","light":"off"/);
+  // The page still shows the same report the next morning.
+  await fireAt("2026-12-25T04:00:00-07:00", /"event":"light_unchanged","light":"off"/);
+  respond = (request, response) => {
+    const end = response.end.bind(response);
+    response.end = (body) => end(body.replace("(Last Updated 12/24/26", "(Last Updated 12/25/26"));
+    snowy(request, response);
+  };
+  await fireAt("2026-12-25T13:00:00-07:00", /"event":"light_switched","light":"on"/);
+  assert.deepEqual(commands, [1, 0, 1]);
+});
+
+test("turns the light off at 6 PM, whatever the snow, without visiting the site", async () => {
+  let visits = 0;
+  respond = (request, response) => {
+    visits += 1;
+    snowy(request, response);
+  };
+  light = 1;
+  await fireAt("2026-12-24T18:00:00-07:00", /"event":"light_switched","light":"off"/);
+  assert.deepEqual(commands, [0]);
+  assert.equal(visits, 0);
+  await fireAt("2026-12-24T18:00:00-07:00", /"event":"light_unchanged","light":"off"/);
+  assert.deepEqual(commands, [0]);
+});
+
+test("the schedule in Cloudflare covers 4 AM to 6 PM in winter and summer", () => {
+  const [minutes, hours, ...days] = CRON.split(" ");
+  assert.equal(minutes, "*/30");
+  assert.deepEqual(days, ["*", "*", "*"]);
+  const covered = new Set(hours.split(",").flatMap((part) => {
+    const [first, last = first] = part.split("-").map(Number);
+    return Array.from({ length: last - first + 1 }, (_, i) => first + i);
+  }));
+  for (const offset of [7, 6]) {
+    for (let hour = 4; hour <= 18; hour += 1) {
+      const utc = (hour + offset) % 24;
+      assert.ok(covered.has(utc), `${hour}:00 at UTC-${offset} is ${utc}:00 UTC`);
+    }
+  }
 });
 
 test("leaves the light alone when the report can't be read", async () => {

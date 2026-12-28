@@ -1,7 +1,8 @@
 # Architecture
 
 First Chair is one Cloudflare Worker with no public address. A schedule wakes it every 30 minutes.
-It reads snow reports, decides whether each light should be on, and tells TP-Link.
+It reads snow reports, decides whether each light should be on, and tells TP-Link. At 6 PM it turns every light
+off.
 
 **Status:** deployed on Cloudflare since 2026-12-24, with one resort.
 
@@ -9,7 +10,7 @@ It reads snow reports, decides whether each light should be on, and tells TP-Lin
 
 | Crate | Job | May depend on |
 | --- | --- | --- |
-| `core` | Decisions: when to check, whether the light should be on | `jiff` only |
+| `core` | Decisions: what each run does, whether the light should be on | `jiff` only |
 | `resorts` | One module per resort: turns a snow report into a reading | `core`, any library except `worker` |
 | `tplink` | Speaks the TP-Link Kasa cloud API | `core`, any library except `worker` |
 | `worker` | Connects Cloudflare (schedule, network, secrets, logs) to the rest | Everything except `architecture` |
@@ -34,19 +35,20 @@ both files updated, and an ADR.
 
 ## Schedule
 
-Checks run at 4:00 AM, every 30 minutes, until 5:00 PM Mountain Time: 27 a day. Cloudflare's
-schedules use UTC, so `wrangler.jsonc` covers the hours needed in both summer and winter, and
-`core::schedule` skips the extra runs. That keeps the hours right when the clocks change.
+Snow checks run at 4:00 AM, every 30 minutes, until 5:00 PM Mountain Time: 27 a day. At 6:00 PM, one more run
+turns every light off without reading the snow reports (ADR 0010). Cloudflare's schedules use UTC, so
+`wrangler.jsonc` covers the hours needed in both summer and winter, and `core::schedule` skips the extra
+runs. That keeps the hours right when the clocks change.
 
 ## Readings
 
 `resorts` turns each page into a `Reading`: inches of new snow and when the resort updated it. The number
-counts for as long as the page shows it (ADR 0007).
+counts only on the day of that update, in Mountain Time (ADR 0010).
 
 ## The light
 
-Each resort has one light, which is on from the resort's threshold up. The threshold is a variable in
-Cloudflare. Every check:
+Each resort has one light, which is on from the resort's threshold up, if the report is from today.
+The threshold is a variable in Cloudflare. Every snow check:
 
 1. `core::light` picks the wanted state. Without a reading or a threshold there is none, so the
    light stays as it is.
@@ -54,7 +56,9 @@ Cloudflare. Every check:
    token gets noticed.
 3. It sends a command only if the light is wrong.
 
-ADRs 0006 and 0007 have the reasons. `docs/setup.md` covers the secrets and thresholds.
+The 6:00 PM run always wants the light off, and does only steps 2 and 3.
+
+ADRs 0006 and 0010 have the reasons. `docs/setup.md` covers the secrets and thresholds.
 
 ## Log events
 
@@ -77,7 +81,7 @@ be added to its `HEALTHY` list.
 | `tplink_unavailable` | Yes | TP-Link did not answer, or answered with an HTTP error |
 | `tplink_rejected` | Yes | TP-Link or the plug refused, with this code |
 | `tplink_unreadable` | Yes | TP-Link's answer is not in the format we know |
-| `outside_window` | | The run was outside 4 AM to 5 PM |
+| `outside_window` | | The run was outside 4 AM to 5 PM, and not at 6 PM |
 | `invalid_scheduled_time` | Yes | Cloudflare sent an impossible time |
 
 ## Checks
