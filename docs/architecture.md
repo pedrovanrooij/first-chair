@@ -83,8 +83,8 @@ be added to its `HEALTHY` list.
 ## Checks
 
 `scripts/check.sh` is the single definition of "good". It covers formatting, secrets, scripts, workflows,
-plans left in the text, lints, unit tests, the crate rules above, the Cloudflare build, end-to-end tests and mutation
-testing, which makes small breaks in the code and confirms that a test notices.
+plans left in the text, lints, unit tests, the crate rules above, the Cloudflare build, end-to-end tests and
+[mutation testing](#mutation-testing).
 
 | When | What runs |
 | --- | --- |
@@ -93,3 +93,26 @@ testing, which makes small breaks in the code and confirms that a test notices.
 | Push | `check.sh --fast`, and pushes to `main` are refused |
 | Pull request | `check.sh` on GitHub |
 | Merge to `main` | `check.sh` on GitHub, then the deployment to Cloudflare (ADR 0008) |
+
+### Mutation testing
+
+Mutation testing checks the tests. [cargo-mutants](https://mutants.rs), a tool for Rust, makes small breaks in the
+code, called mutants, and runs the unit tests against each one. For example, it changes `>=` to `<` where
+`core::light` compares the snow with the threshold. If the tests still pass, they would not notice a real bug there.
+
+It ends with a summary like `86 mutants tested in 78s: 68 caught, 18 unviable`. Results with a count of zero are
+left out, so this one has no missed mutants.
+
+| Result | Meaning | What to do |
+| --- | --- | --- |
+| Caught | A test failed, as it should | Nothing |
+| Missed | Every test passed despite the break. Fails the check | Add a test for the behavior that broke |
+| Unviable | The break didn't compile, so it says nothing about the tests | Nothing |
+| Timeout | The tests ran too long and were stopped, often because of an endless loop. Fails the check | Find out why |
+
+`scripts/check.sh` shows this output only when the check fails. Afterwards, `mutants.out/` lists the mutants by
+result, such as `missed.txt`. To see the summary of a passing run, use `cargo mutants --workspace --no-shuffle --jobs 2`.
+
+`.cargo/mutants.toml` holds the settings. It leaves out `crates/worker/src/lib.rs`, which needs Cloudflare's runtime
+and is covered by the end-to-end tests. No missed mutants doesn't mean no bugs, only that the tests notice breaks of
+this kind.
